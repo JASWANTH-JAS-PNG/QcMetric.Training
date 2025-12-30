@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningsAsErrors />
+    <WarningsNotAsErrors>CS1591</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <!-- QcMetric Platform Project References -->
+  <ItemGroup>
+    <Reference Include="BusinessShared">
+      <HintPath>..\projdll\BusinessShared.dll</HintPath>
+    </Reference>
+    <Reference Include="QcMetric.Platform.Security">
+      <HintPath>..\projdll\QcMetric.Platform.Security.dll</HintPath>
+    </Reference>
+    <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.1" />
+  </ItemGroup>
+
+  <!-- Project References -->
+  <ItemGroup>
+    <ProjectReference Include="..\QcMetric.Training.Domain\QcMetric.Training.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

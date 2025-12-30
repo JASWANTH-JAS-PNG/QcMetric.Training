@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "QcMetric Platform Team",
+  "classifications": [
+    "Web",
+    "API",
+    "Microservice",
+    "CQRS",
+    "Clean Architecture"
+  ],
+  "identity": "QcMetric.QcMetric.Training",
+  "name": "QcMetric Training Microservice Template",
+  "shortName": "businessms",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "QcMetric.Training",
+  "preferNameDirectory": true,
+  "description": "Production-ready .NET 8 microservice template with CQRS, EF Core, Dapper, and QcMetric Platform integration",
+  "symbols": {
+    "ProjectName": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "YourService",
+      "replaces": "MsTemplate",
+      "fileRename": "MsTemplate",
+      "description": "The name of the service (e.g., OrderService, QualityService)"
+    },
+    "CompanyName": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "Business",
+      "replaces": "Business",
+      "description": "The company/namespace prefix (e.g., Contoso, YourCompany)"
+    },
+    "HttpsPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "defaultValue": "7001",
+      "description": "HTTPS port for the API (default: 7001)"
+    },
+    "HttpPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "defaultValue": "5001",
+      "description": "HTTP port for the API (default: 5001)"
+    },
+    "EnableServiceBus": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include Azure Service Bus integration"
+    },
+    "EnableBlobStorage": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include Azure Blob Storage integration"
+    },
+    "IncludeTests": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include test projects"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!IncludeTests)",
+          "exclude": [
+            "**/Tests/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "postActions": [
+    {
+      "condition": "(!skipRestore)",
+      "description": "Restore NuGet packages",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    },
+    {
+      "condition": "true",
+      "description": "Instructions for next steps",
+      "manualInstructions": [
+        {
+          "text": "Template created successfully!\n\nNext steps:\n1. Update connection strings in appsettings.json\n2. Run: dotnet ef migrations add InitialCreate --startup-project ../{{CompanyName}}.{{ProjectName}}.API\n3. Run: dotnet ef database update --startup-project ../{{CompanyName}}.{{ProjectName}}.API\n4. Run: cd {{CompanyName}}.{{ProjectName}}.API && dotnet run\n5. Open: https://localhost:{{HttpsPort}}/swagger"
+        }
+      ],
+      "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C"
+    }
+  ]
+}

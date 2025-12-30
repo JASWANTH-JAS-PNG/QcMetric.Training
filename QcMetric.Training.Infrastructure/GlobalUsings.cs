@@ -1,0 +1,10 @@
+global using System;
+global using System.Collections.Generic;
+global using System.Linq;
+global using System.Threading;
+global using System.Threading.Tasks;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.EntityFrameworkCore;
+global using QcMetric.Training.Domain.Entities;
+global using QcMetric.Training.Domain.Common;
+global using QcMetric.Training.Shared.DTOs;
