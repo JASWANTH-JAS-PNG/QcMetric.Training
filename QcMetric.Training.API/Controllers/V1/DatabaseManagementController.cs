@@ -343,20 +343,102 @@ public class DatabaseManagementController : ControllerBase
             });
         }
     }
+
+    /// <summary>
+    /// Migrate AND seed a tenant database (body-driven request, value response)
+    /// Mirrors the Communication service implementation and accepts the full migration payload.
+    /// </summary>
+    [HttpPost("migrate-and-seed")]
+    [AllowAnonymous] // Allow Auth Service to call during tenant creation
+    public async Task<ActionResult<MigrationResultResponse>> MigrateAndSeedTenant(
+        [FromBody] MigrateAndSeedTenantRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            _logger.LogInformation(
+                "API: Migrate-and-seed requested: TenantId={TenantId}, Database={DatabaseName}, EnableAutoMigration={EnableAutoMigration}, EnableSeeding={EnableSeeding}, SeedGlobalDb={SeedGlobalDb}, SyncGlobalDbSeed={SyncGlobalDbSeed}, FailOnError={FailOnError}",
+                request.TenantId, request.DatabaseName ?? "(auto-derived)", request.EnableAutoMigration, request.EnableSeeding, request.SeedGlobalDb, request.SyncGlobalDbSeed, request.FailOnError);
+
+            if (string.IsNullOrWhiteSpace(request.TenantId))
+            {
+                return BadRequest(new MigrationResultResponse
+                {
+                    Success = false,
+                    Message = "TenantId is required",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+
+            var result = await _dynamicMigrationService.ExecuteMigrationAndSeedingAsync(
+                request.TenantId,
+                request.DatabaseName ?? $"t_{request.TenantId}",
+                request.EnableAutoMigration,
+                request.EnableSeeding,
+                request.SeedGlobalDb,
+                request.SyncGlobalDbSeed,
+                request.FailOnError,
+                cancellationToken);
+
+            if (result.Success)
+            {
+                return Ok(new MigrationResultResponse
+                {
+                    Success = true,
+                    Message = "Migration and seeding completed",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            else
+            {
+                return StatusCode(500, new MigrationResultResponse
+                {
+                    Success = false,
+                    Message = result.Error ?? "Operation failed",
+                    Error = result.Error,
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "API: Migrate-and-seed failed for tenant {TenantId}", request.TenantId);
+
+            return StatusCode(500, new MigrationResultResponse
+            {
+                Success = false,
+                Message = $"Operation failed: {ex.Message}",
+                Error = ex.Message,
+                Timestamp = DateTime.UtcNow
+            });
+        }
+    }
 }
 
 #region Request/Response Models
 
 public class MigrationConfigResponse
 {
-    public bool EnableAutoMigration { get; set; }
-    public bool EnableSeeding { get; set; }
-    public bool SeedGlobalDb { get; set; }
-    public bool SyncGlobalDbSeed { get; set; }
-    public bool FailOnError { get; set; }
+    public string? DatabaseName { get; set; }
+    public bool EnableAutoMigration { get; set; } = true;
+    public bool EnableSeeding { get; set; } = true;
+    public bool SeedGlobalDb { get; set; } = false;
+    public bool SyncGlobalDbSeed { get; set; } = true;
+    public bool FailOnError { get; set; } = false;
     public bool HasDefaultConnection { get; set; }
     public bool HasTenantConnection { get; set; }
     public bool HasGlobalConnection { get; set; }
+}
+
+public class MigrateAndSeedTenantRequest
+{
+    public string TenantId { get; set; } = string.Empty;
+    public string? DatabaseName { get; set; }
+    public bool EnableAutoMigration { get; set; } = true;
+    public bool EnableSeeding { get; set; } = false;
+    public bool SeedGlobalDb { get; set; } = true;
+    public bool SyncGlobalDbSeed { get; set; } = false;
+    public bool FailOnError { get; set; } = true;
 }
 
 public class MigrationResultResponse

@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using QcMetric.Platform.Security.Context;
 using BusinessShared.Entities;
@@ -138,7 +141,7 @@ public class DatabaseMigrationService
                 }
             }
 
-            // Migrate TenantDB (TenantConnection)
+            // Migrate TenantDB (TenantConnection) - SYNC from Global
             if (syncGlobalDbSeed)
             {
                 var tenantConnectionString = tenantConnectionStringOverride 
@@ -150,12 +153,14 @@ public class DatabaseMigrationService
                 }
                 else
                 {
-                    await MigrateDbAsync(tenantConnectionString, "TenantConnection (Tenant)", failOnError);
-                    // Also migrate SharedMetadataDbContext tables if enabled
+                    // Use safe sync methods instead of direct migration
+                    await SyncMigrationsFromGlobalToTenantAsync(tenantConnectionString);
+                    
+                    // Also sync SharedMetadataDbContext tables if enabled
                     var enableSharedMetadata = _configuration.GetValue<bool>("Migration:EnableSharedMetadata", false);
                     if (enableSharedMetadata)
                     {
-                        await MigrateSharedMetadataDbAsync(tenantConnectionString, "TenantConnection (SharedMetadata)", failOnError);
+                        await SyncSharedMetadataMigrationsFromGlobalToTenantAsync(tenantConnectionString);
                     }
                 }
             }
@@ -546,5 +551,205 @@ public class DatabaseMigrationService
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         return masked;
+    }
+
+    /// <summary>
+    /// Sync migrations from global database to tenant database safely.
+    /// Only applies migrations that have already been tested in the global database.
+    /// </summary>
+    public async Task SyncMigrationsFromGlobalToTenantAsync(string tenantConnectionString)
+    {
+        _logger.LogInformation("🔄 Starting migration sync from global to tenant database...");
+
+        try
+        {
+            // Get global connection string
+            var globalConnectionString = _configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrEmpty(globalConnectionString))
+            {
+                throw new InvalidOperationException("DefaultConnection (global) is not configured");
+            }
+
+            // Get applied migrations from global database
+            var globalAppliedMigrations = await GetAppliedMigrationsAsync(globalConnectionString, "Global");
+            _logger.LogInformation("📊 Global database has {Count} applied migrations", globalAppliedMigrations.Count);
+
+            // Get applied migrations from tenant database
+            var tenantAppliedMigrations = await GetAppliedMigrationsAsync(tenantConnectionString, "Tenant");
+            _logger.LogInformation("📊 Tenant database has {Count} applied migrations", tenantAppliedMigrations.Count);
+
+            // Find migrations that are applied in global but not in tenant
+            var migrationsToApply = globalAppliedMigrations.Except(tenantAppliedMigrations).ToList();
+            _logger.LogInformation("🎯 Found {Count} migration(s) to sync to tenant", migrationsToApply.Count);
+
+            if (migrationsToApply.Any())
+            {
+                // Apply migrations to tenant database
+                await ApplySpecificMigrationsAsync(tenantConnectionString, migrationsToApply, "Tenant");
+                _logger.LogInformation("✅ Successfully synced {Count} migration(s) to tenant database", migrationsToApply.Count);
+            }
+            else
+            {
+                _logger.LogInformation("✅ Tenant database is already in sync with global database");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ Failed to sync migrations from global to tenant: {Error}", ex.Message);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Sync SharedMetadata migrations from global database to tenant database safely.
+    /// Only applies migrations that have already been tested in the global database.
+    /// </summary>
+    public async Task SyncSharedMetadataMigrationsFromGlobalToTenantAsync(string tenantConnectionString)
+    {
+        _logger.LogInformation("🔄 Starting SharedMetadata migration sync from global to tenant database...");
+
+        try
+        {
+            // Get global connection string
+            var globalConnectionString = _configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrEmpty(globalConnectionString))
+            {
+                throw new InvalidOperationException("DefaultConnection (global) is not configured");
+            }
+
+            // Get applied migrations from global SharedMetadata database
+            var globalAppliedMigrations = await GetAppliedSharedMetadataMigrationsAsync(globalConnectionString, "Global");
+            _logger.LogInformation("📊 Global SharedMetadata database has {Count} applied migrations", globalAppliedMigrations.Count);
+
+            // Get applied migrations from tenant SharedMetadata database
+            var tenantAppliedMigrations = await GetAppliedSharedMetadataMigrationsAsync(tenantConnectionString, "Tenant");
+            _logger.LogInformation("📊 Tenant SharedMetadata database has {Count} applied migrations", tenantAppliedMigrations.Count);
+
+            // Find migrations that are applied in global but not in tenant
+            var migrationsToApply = globalAppliedMigrations.Except(tenantAppliedMigrations).ToList();
+            _logger.LogInformation("🎯 Found {Count} SharedMetadata migration(s) to sync to tenant", migrationsToApply.Count);
+
+            if (migrationsToApply.Any())
+            {
+                // Apply migrations to tenant SharedMetadata database
+                await ApplySpecificSharedMetadataMigrationsAsync(tenantConnectionString, migrationsToApply, "Tenant");
+                _logger.LogInformation("✅ Successfully synced {Count} SharedMetadata migration(s) to tenant database", migrationsToApply.Count);
+            }
+            else
+            {
+                _logger.LogInformation("✅ Tenant SharedMetadata database is already in sync with global database");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ Failed to sync SharedMetadata migrations from global to tenant: {Error}", ex.Message);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Get applied migrations from ApplicationDbContext
+    /// </summary>
+    private async Task<List<string>> GetAppliedMigrationsAsync(string connectionString, string contextType)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
+        optionsBuilder.UseSqlServer(connectionString, sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null);
+            sqlOptions.CommandTimeout(120);
+            sqlOptions.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
+        });
+
+        var migrationTenantAccessor = new TenantContextAccessor 
+        { 
+            TenantContext = new TenantContext("MIGRATION", "migration-user", false) 
+        };
+        await using var dbContext = new ApplicationDbContext(optionsBuilder.Options, migrationTenantAccessor);
+        var appliedMigrations = await dbContext.Database.GetAppliedMigrationsAsync();
+        return appliedMigrations.ToList();
+    }
+
+    /// <summary>
+    /// Get applied migrations from SharedMetadataDbContext
+    /// </summary>
+    private async Task<List<string>> GetAppliedSharedMetadataMigrationsAsync(string connectionString, string contextType)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<SharedMetadataDbContext>();
+        optionsBuilder.UseSqlServer(connectionString, sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null);
+            sqlOptions.CommandTimeout(120);
+            sqlOptions.MigrationsAssembly(typeof(SharedMetadataDbContext).Assembly.FullName);
+        });
+
+        await using var dbContext = new SharedMetadataDbContext(optionsBuilder.Options);
+        var appliedMigrations = await dbContext.Database.GetAppliedMigrationsAsync();
+        return appliedMigrations.ToList();
+    }
+
+    /// <summary>
+    /// Apply specific migrations to ApplicationDbContext
+    /// </summary>
+    private async Task ApplySpecificMigrationsAsync(string connectionString, List<string> migrationNames, string contextType)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
+        optionsBuilder.UseSqlServer(connectionString, sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null);
+            sqlOptions.CommandTimeout(120);
+            sqlOptions.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
+        });
+
+        var migrationTenantAccessor = new TenantContextAccessor 
+        { 
+            TenantContext = new TenantContext("MIGRATION", "migration-user", false) 
+        };
+        await using var dbContext = new ApplicationDbContext(optionsBuilder.Options, migrationTenantAccessor);
+
+        // Get the migrator service
+        var migrator = dbContext.GetInfrastructure().GetRequiredService<IMigrator>();
+
+        foreach (var migrationName in migrationNames)
+        {
+            _logger.LogInformation("📝 Applying migration {Migration} to {ContextType} database", migrationName, contextType);
+            await migrator.MigrateAsync(migrationName);
+        }
+    }
+
+    /// <summary>
+    /// Apply specific migrations to SharedMetadataDbContext
+    /// </summary>
+    private async Task ApplySpecificSharedMetadataMigrationsAsync(string connectionString, List<string> migrationNames, string contextType)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<SharedMetadataDbContext>();
+        optionsBuilder.UseSqlServer(connectionString, sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null);
+            sqlOptions.CommandTimeout(120);
+            sqlOptions.MigrationsAssembly(typeof(SharedMetadataDbContext).Assembly.FullName);
+        });
+
+        await using var dbContext = new SharedMetadataDbContext(optionsBuilder.Options);
+
+        // Get the migrator service
+        var migrator = dbContext.GetInfrastructure().GetRequiredService<IMigrator>();
+
+        foreach (var migrationName in migrationNames)
+        {
+            _logger.LogInformation("📝 Applying SharedMetadata migration {Migration} to {ContextType} database", migrationName, contextType);
+            await migrator.MigrateAsync(migrationName);
+        }
     }
 }

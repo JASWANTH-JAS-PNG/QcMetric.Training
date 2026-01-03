@@ -123,7 +123,7 @@ All configuration settings are defined in `appsettings.json`, `appsettings.Devel
   "Jwt": {
     "Authority": "https://your-auth-service.com",
     "Issuer": "https://your-auth-service.com",
-    "Audience": "QcMetric.Training.Api",
+    "Audience": "Business.MultiTenant.Api",
     "MetadataAddress": "https://your-auth-service.com/.well-known/jwks",
     "RequireHttpsMetadata": true,
     "ValidateIssuer": true,

@@ -138,7 +138,8 @@ try
                     .WithRateLimiting(!builder.Environment.IsDevelopment())
                     .DisableBuiltInExceptionHandling()) // Using custom GlobalExceptionMiddleware
                 .WithObservability()
-                .WithHealthChecks();
+                .WithHealthChecks()
+                .WithBlobStorage(); // Add Azure Blob Storage from BlobStorage configuration section
         });
 
         Log.Information("✅ QcMetric Platform services configured successfully");
