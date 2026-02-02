@@ -6,6 +6,10 @@ using QcMetric.Training.Application.Features.Products.Commands;
 using QcMetric.Training.Application.Features.Products.Queries;
 using QcMetric.Training.Application.Features.ExternalClientMaster.Commands;
 using QcMetric.Training.Application.Features.ExternalClientMaster.Queries;
+using QcMetric.Training.Application.Features.MeetingPlatform.Commands;
+using QcMetric.Training.Application.Features.MeetingPlatform.Queries;
+using QcMetric.Training.Application.Features.Room.Commands;
+using QcMetric.Training.Application.Features.Room.Queries;
 using QcMetric.Training.Shared.DTOs;
 using QcMetric.Training.Shared.Common;
 using QcMetric.Training.Shared.Response;
@@ -44,6 +48,25 @@ public static class ServiceCollectionExtensions
         // Register ExternalClientMaster Query Handlers
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllExternalClientMastersQuery, PaginatedListResponse<ExternalClientMasterDto>>, GetAllExternalClientMastersQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetExternalClientMasterByIdQuery, ValueDataResponse<ExternalClientMasterDto>>, GetExternalClientMasterByIdQueryHandler>();
+
+        // Register MeetingPlatform Command Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateMeetingPlatformCommand, ValueDataResponse<MeetingPlatformDto>>, CreateMeetingPlatformCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateMeetingPlatformCommand, ValueDataResponse<MeetingPlatformDto>>, UpdateMeetingPlatformCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<DeleteMeetingPlatformCommand, ValueDataResponse<bool>>, DeleteMeetingPlatformCommandHandler>();
+
+        // Register MeetingPlatform Query Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllMeetingPlatformsQuery, PaginatedListResponse<MeetingPlatformDto>>, GetAllMeetingPlatformsQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetMeetingPlatformByIdQuery, ValueDataResponse<MeetingPlatformDto>>, GetMeetingPlatformByIdQueryHandler>();
+
+        // Register Room Command Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateRoomCommand, ValueDataResponse<RoomDto>>, CreateRoomCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateRoomCommand, ValueDataResponse<RoomDto>>, UpdateRoomCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<DeleteRoomCommand, ValueDataResponse<bool>>, DeleteRoomCommandHandler>();
+
+        // Register Room Query Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllRoomsQuery, PaginatedListResponse<RoomDto>>, GetAllRoomsQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetRoomByIdQuery, ValueDataResponse<RoomDto>>, GetRoomByIdQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetRoomsByMeetingPlatformQuery, ValueDataResponse<List<RoomDto>>>, GetRoomsByMeetingPlatformQueryHandler>();
 
         // Register AutoMapper (if needed)
         // services.AddAutoMapper(typeof(ServiceCollectionExtensions).Assembly);

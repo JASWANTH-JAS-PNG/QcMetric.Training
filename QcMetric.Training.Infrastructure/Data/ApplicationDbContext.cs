@@ -26,6 +26,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<ExternalClientMaster> ExternalClientMasters => Set<ExternalClientMaster>();
+    public DbSet<MeetingPlatform> MeetingPlatforms => Set<MeetingPlatform>();
+    public DbSet<Room> Rooms => Set<Room>();
 
     // === READ-ONLY ENTITIES FROM TENANTDB (Managed by AuthService) ===
     /// <summary>
