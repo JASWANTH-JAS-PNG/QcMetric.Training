@@ -28,6 +28,13 @@ public class ApplicationDbContext : DbContext
     public DbSet<ExternalClientMaster> ExternalClientMasters => Set<ExternalClientMaster>();
     public DbSet<MeetingPlatform> MeetingPlatforms => Set<MeetingPlatform>();
     public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<TrainingGroup> TrainingGroups => Set<TrainingGroup>();
+    public DbSet<TrainingGroupUser> TrainingGroupUsers => Set<TrainingGroupUser>();
+    public DbSet<Exam> Exams => Set<Exam>();
+    public DbSet<ExamQuestion> ExamQuestions => Set<ExamQuestion>();
+    public DbSet<ExamQuestionOption> ExamQuestionOptions => Set<ExamQuestionOption>();
+    public DbSet<ExamQuestionMatchingItem> ExamQuestionMatchingItems => Set<ExamQuestionMatchingItem>();
+    public DbSet<ExamQuestionOrderItem> ExamQuestionOrderItems => Set<ExamQuestionOrderItem>();
 
     // === READ-ONLY ENTITIES FROM TENANTDB (Managed by AuthService) ===
     /// <summary>
@@ -51,6 +58,125 @@ public class ApplicationDbContext : DbContext
         // BUSINESSSHARED ENTITIES - Configure without prefix (shared tables)
         // ========================================
         ConfigureTenantUser(modelBuilder);
+
+        // ========================================
+        // TRAININGGROUPUSER CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingGroupUser>(entity =>
+        {
+            entity.HasIndex(e => new { e.TrainingGroupId, e.UserId }).IsUnique();
+            entity.HasIndex(e => e.TrainingGroupId);
+            entity.HasIndex(e => e.UserId);
+            entity.HasIndex(e => e.DepartmentId);
+            entity.HasIndex(e => e.RoleId);
+            entity.HasIndex(e => e.LocationId);
+
+            entity.HasOne(e => e.TrainingGroup)
+                .WithMany(g => g.GroupUsers)
+                .HasForeignKey(e => e.TrainingGroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.UserName).HasMaxLength(200);
+            entity.Property(e => e.Email).HasMaxLength(255);
+            entity.Property(e => e.LocationId).HasMaxLength(100);
+            entity.Property(e => e.LocationName).HasMaxLength(200);
+            entity.Property(e => e.DepartmentId).HasMaxLength(100);
+            entity.Property(e => e.DepartmentName).HasMaxLength(200);
+            entity.Property(e => e.RoleId).HasMaxLength(100);
+            entity.Property(e => e.RoleName).HasMaxLength(200);
+        });
+
+        // ========================================
+        // EXAM CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<Exam>(entity =>
+        {
+            entity.HasIndex(e => e.ExamCode);
+            entity.HasIndex(e => e.CategoryId);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.TenantId);
+
+            entity.Property(e => e.ExamCode).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
+            entity.Property(e => e.Description).HasMaxLength(2000);
+            entity.Property(e => e.CategoryName).HasMaxLength(200);
+            entity.Property(e => e.Version).HasMaxLength(20);
+            entity.Property(e => e.PassingPercentage).HasPrecision(5, 2);
+            entity.Property(e => e.TotalPoints).HasPrecision(10, 2);
+            entity.Property(e => e.ArchivedBy).HasMaxLength(100);
+            entity.Property(e => e.ArchiveNotes).HasMaxLength(1000);
+        });
+
+        // ========================================
+        // EXAMQUESTION CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<ExamQuestion>(entity =>
+        {
+            entity.HasIndex(e => e.ExamId);
+            entity.HasIndex(e => new { e.ExamId, e.QuestionNumber });
+
+            entity.HasOne(e => e.Exam)
+                .WithMany(ex => ex.Questions)
+                .HasForeignKey(e => e.ExamId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.QuestionText).HasMaxLength(5000).IsRequired();
+            entity.Property(e => e.Explanation).HasMaxLength(2000);
+            entity.Property(e => e.ImageUrl).HasMaxLength(500);
+            entity.Property(e => e.CorrectAnswer).HasMaxLength(1000);
+            entity.Property(e => e.Points).HasPrecision(10, 2);
+        });
+
+        // ========================================
+        // EXAMQUESTIONOPTION CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<ExamQuestionOption>(entity =>
+        {
+            entity.HasIndex(e => e.ExamQuestionId);
+            entity.HasIndex(e => new { e.ExamQuestionId, e.DisplayOrder });
+
+            entity.HasOne(e => e.ExamQuestion)
+                .WithMany(q => q.Options)
+                .HasForeignKey(e => e.ExamQuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.Text).HasMaxLength(2000).IsRequired();
+            entity.Property(e => e.ImageUrl).HasMaxLength(500);
+        });
+
+        // ========================================
+        // EXAMQUESTIONMATCHINGITEM CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<ExamQuestionMatchingItem>(entity =>
+        {
+            entity.HasIndex(e => e.ExamQuestionId);
+            entity.HasIndex(e => new { e.ExamQuestionId, e.DisplayOrder });
+
+            entity.HasOne(e => e.ExamQuestion)
+                .WithMany(q => q.MatchingItems)
+                .HasForeignKey(e => e.ExamQuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.LeftText).HasMaxLength(1000).IsRequired();
+            entity.Property(e => e.RightText).HasMaxLength(1000).IsRequired();
+        });
+
+        // ========================================
+        // EXAMQUESTIONORDERITEM CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<ExamQuestionOrderItem>(entity =>
+        {
+            entity.HasIndex(e => e.ExamQuestionId);
+            entity.HasIndex(e => new { e.ExamQuestionId, e.CorrectPosition });
+
+            entity.HasOne(e => e.ExamQuestion)
+                .WithMany(q => q.OrderItems)
+                .HasForeignKey(e => e.ExamQuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.Text).HasMaxLength(2000).IsRequired();
+        });
 
         // Apply configurations
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

@@ -10,6 +10,10 @@ using QcMetric.Training.Application.Features.MeetingPlatform.Commands;
 using QcMetric.Training.Application.Features.MeetingPlatform.Queries;
 using QcMetric.Training.Application.Features.Room.Commands;
 using QcMetric.Training.Application.Features.Room.Queries;
+using QcMetric.Training.Application.Features.TrainingGroup.Commands;
+using QcMetric.Training.Application.Features.TrainingGroup.Queries;
+using QcMetric.Training.Application.Features.Exam.Commands;
+using QcMetric.Training.Application.Features.Exam.Queries;
 using QcMetric.Training.Shared.DTOs;
 using QcMetric.Training.Shared.Common;
 using QcMetric.Training.Shared.Response;
@@ -67,6 +71,26 @@ public static class ServiceCollectionExtensions
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllRoomsQuery, PaginatedListResponse<RoomDto>>, GetAllRoomsQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetRoomByIdQuery, ValueDataResponse<RoomDto>>, GetRoomByIdQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetRoomsByMeetingPlatformQuery, ValueDataResponse<List<RoomDto>>>, GetRoomsByMeetingPlatformQueryHandler>();
+
+        // Register TrainingGroup Command Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateTrainingGroupCommand, ValueDataResponse<TrainingGroupDto>>, CreateTrainingGroupCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateTrainingGroupCommand, ValueDataResponse<TrainingGroupDto>>, UpdateTrainingGroupCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<DeleteTrainingGroupCommand, ValueDataResponse<bool>>, DeleteTrainingGroupCommandHandler>();
+
+        // Register TrainingGroup Query Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllTrainingGroupsQuery, PaginatedListResponse<TrainingGroupDto>>, GetAllTrainingGroupsQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingGroupByIdQuery, ValueDataResponse<TrainingGroupDto>>, GetTrainingGroupByIdQueryHandler>();
+
+        // Register Exam Command Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateExamCommand, ValueDataResponse<ExamDto>>, CreateExamCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateExamCommand, ValueDataResponse<ExamDto>>, UpdateExamCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<DeleteExamCommand, ValueDataResponse<bool>>, DeleteExamCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateExamStatusCommand, ValueDataResponse<ExamDto>>, UpdateExamStatusCommandHandler>();
+
+        // Register Exam Query Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllExamsQuery, PaginatedListResponse<ExamDto>>, GetAllExamsQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetExamByIdQuery, ValueDataResponse<ExamDto>>, GetExamByIdQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetExamStatsQuery, ValueDataResponse<ExamStatsDto>>, GetExamStatsQueryHandler>();
 
         // Register AutoMapper (if needed)
         // services.AddAutoMapper(typeof(ServiceCollectionExtensions).Assembly);
