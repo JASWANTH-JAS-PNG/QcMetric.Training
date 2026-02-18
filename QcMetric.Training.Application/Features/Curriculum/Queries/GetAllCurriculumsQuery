@@ -1,0 +1,10 @@
+
+
+using QcMetric.Training.Shared.DTOs;
+public record GetAllCurriculumsQuery : IRequest<List<CurriculumDto>>
+{
+    public Guid QueryId { get; } = Guid.NewGuid();
+    public DateTime Timestamp { get; } = DateTime.UtcNow;
+    public string? CorrelationId { get; set; }
+    public Guid? TenantId { get; set; }
+}
