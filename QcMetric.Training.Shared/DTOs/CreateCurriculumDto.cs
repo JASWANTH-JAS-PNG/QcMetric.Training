@@ -14,4 +14,6 @@ public class CreateCurriculumTrainingDto
     public Guid TrainingId { get; set; }
     public int SequenceNumber { get; set; }
     public string WaitingPeriod { get; set; } = string.Empty;
+    public string TrainingType { get; set; } = string.Empty;
+    public DateTime? waitingPeriodTime { get; set; }
 }

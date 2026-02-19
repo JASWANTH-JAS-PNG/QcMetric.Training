@@ -65,7 +65,15 @@ public class CurriculumsController : ControllerBase
             return BadRequest(ValueDataResponse<Guid>.Failure("Invalid curriculum data", validationErrors));
         }
 
-        var command = new CreateCurriculumCommand { Name = request.Name };
+        var command = new CreateCurriculumCommand 
+        { 
+            Name = request.Name,
+            Description = request.Description,
+            CurriculumCode = request.CurriculumCode,
+            VersionNumber = request.VersionNumber,
+            Status = request.Status,
+            Trainings = request.Trainings
+        };
         var curriculumId = await _commandDispatcher.DispatchAsync(command, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = curriculumId },
             ValueDataResponse<Guid>.Success(curriculumId, "Curriculum created successfully"));
@@ -74,10 +82,36 @@ public class CurriculumsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ActionResult<ValueDataResponse<bool>>> Update(
         Guid id,
-        [FromBody] CreateCurriculumRequest request,
+        [FromBody] UpdateCurriculumRequest request,
         CancellationToken cancellationToken)
     {
-        var command = new UpdateCurriculumCommand { Id = id, Name = request.Name };
+        if (!ModelState.IsValid)
+        {
+            var validationErrors = new List<ValidationItem>();
+            foreach (var kvp in ModelState)
+            {
+                if (kvp.Value?.Errors != null)
+                {
+                    foreach (var error in kvp.Value.Errors)
+                    {
+                        validationErrors.Add(new ValidationItem(kvp.Key, error.ErrorMessage));
+                    }
+                }
+            }
+            return BadRequest(ValueDataResponse<bool>.Failure("Invalid curriculum data", validationErrors));
+        }
+
+        var command = new UpdateCurriculumCommand 
+        { 
+            Id = id, 
+            Name = request.Name,
+            Description = request.Description,
+            CurriculumCode = request.CurriculumCode,
+            VersionNumber = request.VersionNumber,
+            Status = request.Status,
+            Trainings = request.Trainings
+        };
+
         var success = await _commandDispatcher.DispatchAsync(command, cancellationToken);
         if (!success)
             return NotFound(ValueDataResponse<bool>.Failure("Curriculum not found"));

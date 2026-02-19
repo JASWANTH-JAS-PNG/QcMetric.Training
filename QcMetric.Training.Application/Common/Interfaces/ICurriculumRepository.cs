@@ -10,5 +10,6 @@ public interface ICurriculumRepository
     void Update(Curriculum curriculum);
     void Delete(Curriculum curriculum);
     Task<bool> TrainingIdsExistAsync(List<Guid> trainingIds);
+    Task<string> GenerateNextCurriculumCodeAsync(CancellationToken cancellationToken = default);
     Task SaveChangesAsync();
 }

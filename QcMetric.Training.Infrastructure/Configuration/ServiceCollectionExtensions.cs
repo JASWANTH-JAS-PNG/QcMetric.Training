@@ -57,6 +57,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRoomRepository, RoomRepository>();
         services.AddScoped<ITrainingGroupRepository, TrainingGroupRepository>();
         services.AddScoped<IExamRepository, ExamRepository>();
+        services.AddScoped<ICurriculumRepository, CurriculumRepository>();
+        services.AddScoped<ICurriculumTrainingRepository, CurriculumTrainingRepository>();
+       // services.AddScoped<ITrainingCategoryRepository, TrainingCategoryRepository>();
+       // services.AddScoped<ITrainingSubCategoryRepository, TrainingSubCategoryRepository>();
 
         // ⭐ Tenant Connection Resolver - Centralized dynamic tenant connection string resolution
         services.AddScoped<ITenantConnectionResolver, TenantConnectionResolver>();

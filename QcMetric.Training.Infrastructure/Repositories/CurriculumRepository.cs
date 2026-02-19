@@ -8,6 +8,7 @@ namespace QcMetric.Training.Infrastructure.Repositories;
 public class CurriculumRepository : ICurriculumRepository
 {
     private readonly ApplicationDbContext _context;
+    private const string CurriculumCodePrefix = "CURR-";
 
     public CurriculumRepository(ApplicationDbContext context)
     {
@@ -45,6 +46,36 @@ public class CurriculumRepository : ICurriculumRepository
             .CountAsync(t => trainingIds.Contains(t.Id));
 
         return count == trainingIds.Count;
+    }
+
+    /// <summary>
+    /// Generates the next curriculum code in the format CURR-001, CURR-002, etc.
+    /// This method queries existing curriculum codes and increments the highest number.
+    /// </summary>
+    public async Task<string> GenerateNextCurriculumCodeAsync(CancellationToken cancellationToken = default)
+    {
+        // Get all curriculum codes that match the pattern CURR-###
+        var existingCodes = await _context.Curriculums
+            .Where(c => c.CurriculumCode.StartsWith(CurriculumCodePrefix))
+            .Select(c => c.CurriculumCode)
+            .ToListAsync(cancellationToken);
+
+        // Extract numeric parts and find the maximum
+        int maxNumber = 0;
+        foreach (var code in existingCodes)
+        {
+            // Remove prefix and try to parse the number
+            var numberPart = code.Replace(CurriculumCodePrefix, "");
+            if (int.TryParse(numberPart, out int number))
+            {
+                if (number > maxNumber)
+                    maxNumber = number;
+            }
+        }
+
+        // Increment and format with leading zeros (3 digits)
+        var nextNumber = maxNumber + 1;
+        return $"{CurriculumCodePrefix}{nextNumber:D3}";
     }
 
     public async Task SaveChangesAsync()

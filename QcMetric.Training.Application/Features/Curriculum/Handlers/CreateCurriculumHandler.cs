@@ -35,20 +35,27 @@ public class CreateCurriculumHandler : ICommandHandler<CreateCurriculumCommand, 
             .Distinct().Count() != request.Trainings.Count)
             throw new Exception("Duplicate sequence number.");
 
+        // Auto-generate CurriculumCode if not provided or empty
+        var curriculumCode = string.IsNullOrWhiteSpace(request.CurriculumCode)
+            ? await _repo.GenerateNextCurriculumCodeAsync(cancellationToken)
+            : request.CurriculumCode;
+
         var curriculum = new Curriculum
         {
             Id = Guid.NewGuid(),
             Name = request.Name,
             Description = request.Description,
-            CurriculumCode = request.CurriculumCode,
+            CurriculumCode = curriculumCode,
             versionNumber = request.VersionNumber,
             status = request.Status,
             CurriculumTrainings = request.Trainings
-                .Select(t => new CurriculumTraining
+                .Select(t => new Domain.Entities.CurriculumTraining
                 {
                     TrainingId = t.TrainingId,
                     SequenceNumber = t.SequenceNumber,
-                    waitingPeriod = t.WaitingPeriod
+                    waitingPeriod = t.WaitingPeriod,
+                    TrainingType = t.TrainingType,
+                    waitingPeriodTime = t.waitingPeriodTime
                 }).ToList()
         };
 

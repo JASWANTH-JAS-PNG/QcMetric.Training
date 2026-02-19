@@ -17,4 +17,7 @@ public class TrainingWithSequenceDto
     public Guid TrainingId { get; set; }
     public  required string Name { get; set; } = string.Empty;
     public int SequenceNumber { get; set; }
+    public string TrainingType { get; set; } = string.Empty;
+     public string waitingPeriod { get; set; } = string.Empty;
+    public DateTime? waitingPeriodTime { get; set; }
 }

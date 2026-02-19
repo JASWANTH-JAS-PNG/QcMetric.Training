@@ -31,7 +31,10 @@ public class GetAllCurriculumsHandler : IQueryHandler<GetAllCurriculumsQuery, Li
                 {
                     TrainingId = ct.TrainingId,
                     Name = ct.Training.Name,
-                    SequenceNumber = ct.SequenceNumber
+                    SequenceNumber = ct.SequenceNumber,
+                    TrainingType = ct.TrainingType,
+                    waitingPeriod = ct.waitingPeriod,
+                    waitingPeriodTime = ct.waitingPeriodTime
                 }).ToList()
         }).ToList();
     }
