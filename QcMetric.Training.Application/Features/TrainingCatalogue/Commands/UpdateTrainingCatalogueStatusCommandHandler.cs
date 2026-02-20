@@ -28,7 +28,17 @@ public class UpdateTrainingCatalogueStatusCommandHandler : ICommandHandler<Updat
         if (string.IsNullOrEmpty(tenantId))
             return ValueDataResponse<TrainingCatalogueDto>.Failure("Invalid tenant information");
 
-        var success = await _repository.UpdateStatusAsync(request.Id, Guid.Parse(tenantId), request.Request.Status, userId);
+        // When archiving, require an e-signature blob path
+        if (string.Equals(request.Request.Status, "Archived", StringComparison.OrdinalIgnoreCase)
+            && string.IsNullOrWhiteSpace(request.Request.SignatureStorageUrl))
+        {
+            return ValueDataResponse<TrainingCatalogueDto>.Failure(
+                "An e-signature is required before archiving a training catalogue");
+        }
+
+        var success = await _repository.UpdateStatusAsync(
+            request.Id, Guid.Parse(tenantId), request.Request.Status, userId,
+            request.Request.SignatureStorageUrl, request.Request.Remarks);
         if (!success)
             return ValueDataResponse<TrainingCatalogueDto>.Failure("Training catalogue not found or invalid status");
 

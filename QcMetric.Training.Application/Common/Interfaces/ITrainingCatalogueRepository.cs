@@ -25,6 +25,7 @@ public interface ITrainingCatalogueRepository
     Task<TrainingCatalogueStatsDto> GetStatsAsync(Guid tenantId);
     Task ReplacePrerequisitesAsync(Guid trainingCatalogueId, List<TrainingCataloguePrerequisite> newPrerequisites);
     Task ReplaceMaterialsAsync(Guid trainingCatalogueId, List<TrainingCatalogueMaterial> newMaterials);
-    Task<bool> UpdateStatusAsync(Guid id, Guid tenantId, string status, string updatedBy);
+    Task<bool> UpdateStatusAsync(Guid id, Guid tenantId, string status, string updatedBy,
+        string? signatureStorageUrl = null, string? remarks = null);
     Task<bool> UpdateCountsAsync(Guid id, int? enrolledCount = null, int? completedCount = null, int? materialsCount = null);
 }

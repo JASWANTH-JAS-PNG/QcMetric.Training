@@ -220,7 +220,8 @@ public class TrainingCatalogueRepository : ITrainingCatalogueRepository
         await _context.SaveChangesAsync();
     }
 
-    public async Task<bool> UpdateStatusAsync(Guid id, Guid tenantId, string status, string updatedBy)
+    public async Task<bool> UpdateStatusAsync(Guid id, Guid tenantId, string status, string updatedBy,
+        string? signatureStorageUrl = null, string? remarks = null)
     {
         var tenantIdStr = tenantId.ToString();
         var entity = await _context.TrainingCatalogues
@@ -233,6 +234,25 @@ public class TrainingCatalogueRepository : ITrainingCatalogueRepository
             entity.Status = parsedStatus;
             entity.UpdatedAt = DateTime.UtcNow;
             entity.UpdatedBy = updatedBy;
+
+            // Archive-specific metadata
+            if (parsedStatus == TrainingCatalogueStatus.Archived)
+            {
+                entity.IsActive = false;
+                entity.ArchiveSignatureUrl = signatureStorageUrl;
+                entity.ArchiveRemarks = remarks;
+                entity.ArchivedBy = updatedBy;
+                entity.ArchivedAt = DateTime.UtcNow;
+            }
+            else if (parsedStatus == TrainingCatalogueStatus.Inactive)
+            {
+                entity.IsActive = false;
+            }
+            else if (parsedStatus == TrainingCatalogueStatus.Active)
+            {
+                entity.IsActive = true;
+            }
+
             await _context.SaveChangesAsync();
             return true;
         }

@@ -948,6 +948,18 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<bool>("AllowVoluntaryEnrollment")
                         .HasColumnType("bit");
 
+                    b.Property<string>("ArchiveRemarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ArchiveSignatureUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ArchivedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("AssessmentRequired")
                         .HasColumnType("bit");
 

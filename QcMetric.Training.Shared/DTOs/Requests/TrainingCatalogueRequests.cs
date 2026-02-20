@@ -294,4 +294,12 @@ public class UpdateTrainingCatalogueStatusRequest
     [Required]
     [StringLength(30)]
     public string Status { get; set; } = string.Empty;
+
+    /// <summary>Blob storage path of the e-signature (required when archiving)</summary>
+    [StringLength(500)]
+    public string? SignatureStorageUrl { get; set; }
+
+    /// <summary>Optional remarks when archiving</summary>
+    [StringLength(500)]
+    public string? Remarks { get; set; }
 }

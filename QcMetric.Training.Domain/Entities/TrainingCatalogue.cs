@@ -184,6 +184,20 @@ public class TrainingCatalogue : BaseEntity<Guid>
     /// <summary>Whether the training is currently active</summary>
     public bool IsActive { get; set; } = true;
 
+    // ===== Archive / E-Signature =====
+
+    /// <summary>Blob storage path of the e-signature image uploaded when archiving</summary>
+    public string? ArchiveSignatureUrl { get; set; }
+
+    /// <summary>Optional remarks entered when archiving</summary>
+    public string? ArchiveRemarks { get; set; }
+
+    /// <summary>User ID who performed the archive action</summary>
+    public string? ArchivedBy { get; set; }
+
+    /// <summary>Timestamp when the training was archived</summary>
+    public DateTime? ArchivedAt { get; set; }
+
     // ===== Navigation Properties =====
     // Note: CategoryId, ExamId, ExternalClientId, MeetingPlatformId are stored as plain Guid? columns (no FK constraints)
 

@@ -304,6 +304,78 @@ public class TrainingCatalogueController : ControllerBase
     }
 
     // ========================================================================
+    // SIGNATURE UPLOAD ENDPOINT
+    // ========================================================================
+
+    /// <summary>
+    /// Upload an e-signature image to blob storage (for archiving).
+    /// Accepts a single image file (PNG, JPEG). Returns the blob storageUrl
+    /// that should be passed inside the status-update request when archiving.
+    /// </summary>
+    [HttpPost("signature/upload")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(5242880)] // 5 MB limit for signatures
+    [RequestFormLimits(MultipartBodyLengthLimit = 5242880)]
+    [ProducesResponseType(typeof(ValueDataResponse<TrainingMaterialUploadDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValueDataResponse<object>), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ValueDataResponse<TrainingMaterialUploadDto>>> UploadSignature(
+        [FromForm] IFormFile file,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(ValueDataResponse<TrainingMaterialUploadDto>.Failure(
+                    "No signature file uploaded"));
+
+            // Only allow image types for signatures
+            var ext = Path.GetExtension(file.FileName)?.ToLowerInvariant();
+            var allowedExts = new HashSet<string> { ".png", ".jpg", ".jpeg", ".webp" };
+            if (string.IsNullOrEmpty(ext) || !allowedExts.Contains(ext))
+                return BadRequest(ValueDataResponse<TrainingMaterialUploadDto>.Failure(
+                    $"Only image files ({string.Join(", ", allowedExts)}) are allowed for signatures"));
+
+            if (file.Length > 5 * 1024 * 1024)
+                return BadRequest(ValueDataResponse<TrainingMaterialUploadDto>.Failure(
+                    "Signature file must be smaller than 5 MB"));
+
+            // Build blob path: {TenantId}/training-signatures/{yyyy_MM_dd}/{guid}_{filename}
+            var tenantId = _tenantContext.TenantId ?? "default";
+            var dateFolder = DateTime.UtcNow.ToString("yyyy_MM_dd");
+            var fileId = Guid.NewGuid();
+            var safeFileName = Path.GetFileName(file.FileName);
+            if (safeFileName.Length > 100)
+                safeFileName = safeFileName[..50] + Path.GetExtension(safeFileName);
+            var storagePath = $"{tenantId}/training-signatures/{dateFolder}/{fileId}_{safeFileName}";
+
+            // Upload to blob storage (same ICloudStorage used by materials)
+            await using var stream = file.OpenReadStream();
+            await _cloudStorage.UploadAsync(stream, storagePath, cancellationToken: cancellationToken);
+
+            _logger.LogInformation("Uploaded e-signature: {FileName} -> {StoragePath}", file.FileName, storagePath);
+
+            var dto = new TrainingMaterialUploadDto
+            {
+                Id = fileId,
+                FileName = file.FileName,
+                FileSize = file.Length,
+                FileType = file.ContentType,
+                StorageUrl = storagePath,
+                Status = "Uploaded"
+            };
+
+            return Ok(ValueDataResponse<TrainingMaterialUploadDto>.Success(
+                dto, "Signature uploaded successfully"));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error uploading e-signature");
+            return StatusCode(500, ValueDataResponse<TrainingMaterialUploadDto>.Failure(
+                "An error occurred while uploading the signature"));
+        }
+    }
+
+    // ========================================================================
     // FILE UPLOAD / DOWNLOAD ENDPOINTS
     // ========================================================================
 
