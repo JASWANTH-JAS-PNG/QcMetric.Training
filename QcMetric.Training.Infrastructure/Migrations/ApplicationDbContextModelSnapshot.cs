@@ -202,6 +202,133 @@ namespace QcMetric.Training.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("QcMetric.Training.Domain.Entities.Curriculum", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurriculumCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PlantLocationId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("versionNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("tr_Curriculums");
+                });
+
+            modelBuilder.Entity("QcMetric.Training.Domain.Entities.CurriculumTraining", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CurriculumId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PlantLocationId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("TrainingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TrainingType")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WaitingPeriodUnit")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("WaitingPeriodValue")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurriculumId");
+
+                    b.HasIndex("TrainingId");
+
+                    b.ToTable("tr_CurriculumTrainings");
+                });
+
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.Exam", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1620,6 +1747,25 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Navigation("ParentCategory");
                 });
 
+            modelBuilder.Entity("QcMetric.Training.Domain.Entities.CurriculumTraining", b =>
+                {
+                    b.HasOne("QcMetric.Training.Domain.Entities.Curriculum", "Curriculum")
+                        .WithMany("CurriculumTrainings")
+                        .HasForeignKey("CurriculumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QcMetric.Training.Domain.Entities.TrainingCatalogue", "Training")
+                        .WithMany("CurriculumTrainings")
+                        .HasForeignKey("TrainingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Curriculum");
+
+                    b.Navigation("Training");
+                });
+
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.ExamQuestion", b =>
                 {
                     b.HasOne("QcMetric.Training.Domain.Entities.Exam", "Exam")
@@ -1735,6 +1881,11 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Navigation("SubCategories");
                 });
 
+            modelBuilder.Entity("QcMetric.Training.Domain.Entities.Curriculum", b =>
+                {
+                    b.Navigation("CurriculumTrainings");
+                });
+
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.Exam", b =>
                 {
                     b.Navigation("Questions");
@@ -1756,6 +1907,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
 
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.TrainingCatalogue", b =>
                 {
+                    b.Navigation("CurriculumTrainings");
+
                     b.Navigation("Materials");
 
                     b.Navigation("Prerequisites");

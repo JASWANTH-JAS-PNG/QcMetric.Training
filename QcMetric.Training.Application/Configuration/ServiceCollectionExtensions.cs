@@ -94,6 +94,18 @@ public static class ServiceCollectionExtensions
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetExamByIdQuery, ValueDataResponse<ExamDto>>, GetExamByIdQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetExamStatsQuery, ValueDataResponse<ExamStatsDto>>, GetExamStatsQueryHandler>();
 
+        // --- Curriculum registrations ---
+        // Commands
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Curriculums.Commands.CreateCurriculumCommand, Guid>, QcMetric.Training.Application.Features.Curriculums.Handlers.CreateCurriculumHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Curriculums.Commands.UpdateCurriculumCommand, bool>, QcMetric.Training.Application.Features.Curriculums.Handlers.UpdateCurriculumCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Curriculums.Commands.DeleteCurriculumCommand, bool>, QcMetric.Training.Application.Features.Curriculums.Handlers.DeleteCurriculumCommandHandler>();
+
+        // Queries
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Curriculums.Queries.GetAllCurriculumsQuery, List<CurriculumDto>>, QcMetric.Training.Application.Features.Curriculums.Handlers.GetAllCurriculumsHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Curriculums.Queries.GetCurriculumByIdQuery, CurriculumDto?>, QcMetric.Training.Application.Features.Curriculums.Handlers.GetCurriculumByIdQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Curriculums.Queries.GetCurriculumsPaginatedQuery, PaginatedListResponse<CurriculumDto>>, QcMetric.Training.Application.Features.Curriculums.Handlers.GetCurriculumsPaginatedQueryHandler>();
+
+        // CurriculumTraining handlers removed - managed via Curriculums commands/handlers
         // Register TrainingCatalogue Command Handlers
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateTrainingCatalogueCommand, ValueDataResponse<TrainingCatalogueDto>>, CreateTrainingCatalogueCommandHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateTrainingCatalogueCommand, ValueDataResponse<TrainingCatalogueDto>>, UpdateTrainingCatalogueCommandHandler>();

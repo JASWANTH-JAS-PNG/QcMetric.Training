@@ -40,6 +40,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<TrainingCataloguePrerequisite> TrainingCataloguePrerequisites => Set<TrainingCataloguePrerequisite>();
     public DbSet<TrainingCatalogueMaterial> TrainingCatalogueMaterials => Set<TrainingCatalogueMaterial>();
 
+    public DbSet<Curriculum> Curriculums => Set<Curriculum>();
+    public DbSet<CurriculumTraining> CurriculumTrainings => Set<CurriculumTraining>();
+
     // === READ-ONLY ENTITIES FROM TENANTDB (Managed by AuthService) ===
     /// <summary>
     /// Read-only access to TenantUsers table for getting user profile information.
@@ -298,10 +301,10 @@ public class ApplicationDbContext : DbContext
                     if (!tableName.StartsWith("tr_"))
                     {
                         entityType.SetTableName($"tr_{tableName}");
-                    }
-                }
-            }
-        }
+                      }
+                  }
+              }
+          }
 
         // ========================================
         // GLOBAL QUERY FILTERS - DYNAMIC PER-QUERY EVALUATION

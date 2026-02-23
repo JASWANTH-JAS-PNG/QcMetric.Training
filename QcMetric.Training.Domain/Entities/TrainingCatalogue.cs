@@ -203,4 +203,5 @@ public class TrainingCatalogue : BaseEntity<Guid>
 
     public virtual ICollection<TrainingCataloguePrerequisite> Prerequisites { get; set; } = new List<TrainingCataloguePrerequisite>();
     public virtual ICollection<TrainingCatalogueMaterial> Materials { get; set; } = new List<TrainingCatalogueMaterial>();
+    public virtual ICollection<CurriculumTraining> CurriculumTrainings { get; set; } = new List<CurriculumTraining>();
 }
