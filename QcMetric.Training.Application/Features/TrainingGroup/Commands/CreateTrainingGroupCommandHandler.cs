@@ -72,8 +72,15 @@ public class CreateTrainingGroupCommandHandler : ICommandHandler<CreateTrainingG
             await _repository.UpdateAsync(created);
         }
 
-        // Re-fetch with users for the response
-        var withUsers = await _repository.GetByIdWithUsersAsync(created.Id, Guid.Parse(tenantId));
+        // Build and save TrainingGroupCondition records
+        var groupConditions = BuildGroupConditions(request.Request.Conditions, created.Id, tenantId, plantLocationId, userId);
+        if (groupConditions.Any())
+        {
+            await _repository.ReplaceGroupConditionsAsync(created.Id, groupConditions);
+        }
+
+        // Re-fetch with users and conditions for the response
+        var withUsers = await _repository.GetByIdWithUsersAndConditionsAsync(created.Id, Guid.Parse(tenantId));
         var dto = TrainingGroupMapper.ToDto(withUsers ?? created);
 
         return ValueDataResponse<TrainingGroupDto>.Success(dto, "Training group created successfully");
@@ -129,5 +136,34 @@ public class CreateTrainingGroupCommandHandler : ICommandHandler<CreateTrainingG
         }
 
         return groupUsers;
+    }
+
+    private static List<Domain.Entities.TrainingGroupCondition> BuildGroupConditions(
+        List<GroupConditionInput>? conditions, Guid groupId, string tenantId, string plantLocationId, string userId)
+    {
+        var result = new List<Domain.Entities.TrainingGroupCondition>();
+        if (conditions == null || !conditions.Any()) return result;
+
+        var now = DateTime.UtcNow;
+        var order = 0;
+        foreach (var c in conditions)
+        {
+            result.Add(new Domain.Entities.TrainingGroupCondition
+            {
+                Id = Guid.NewGuid(),
+                TrainingGroupId = groupId,
+                Field = c.Field,
+                Operator = c.Operator,
+                Value = c.Value,
+                ValueId = c.ValueId,
+                Logic = c.Logic,
+                DisplayOrder = order++,
+                TenantId = tenantId,
+                PlantLocationId = plantLocationId,
+                CreatedAt = now,
+                CreatedBy = userId
+            });
+        }
+        return result;
     }
 }

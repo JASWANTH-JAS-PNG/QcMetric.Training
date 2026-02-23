@@ -30,6 +30,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<TrainingGroup> TrainingGroups => Set<TrainingGroup>();
     public DbSet<TrainingGroupUser> TrainingGroupUsers => Set<TrainingGroupUser>();
+    public DbSet<TrainingGroupCondition> TrainingGroupConditions => Set<TrainingGroupCondition>();
     public DbSet<Exam> Exams => Set<Exam>();
     public DbSet<ExamQuestion> ExamQuestions => Set<ExamQuestion>();
     public DbSet<ExamQuestionOption> ExamQuestionOptions => Set<ExamQuestionOption>();
@@ -61,6 +62,25 @@ public class ApplicationDbContext : DbContext
         // BUSINESSSHARED ENTITIES - Configure without prefix (shared tables)
         // ========================================
         ConfigureTenantUser(modelBuilder);
+
+        // ========================================
+        // TRAININGGROUPCONDITION CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingGroupCondition>(entity =>
+        {
+            entity.HasIndex(e => e.TrainingGroupId);
+
+            entity.HasOne(e => e.TrainingGroup)
+                .WithMany(g => g.GroupConditions)
+                .HasForeignKey(e => e.TrainingGroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.Field).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Operator).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Value).HasMaxLength(500);
+            entity.Property(e => e.ValueId).HasMaxLength(200);
+            entity.Property(e => e.Logic).HasMaxLength(10).IsRequired();
+        });
 
         // ========================================
         // TRAININGGROUPUSER CONFIGURATION

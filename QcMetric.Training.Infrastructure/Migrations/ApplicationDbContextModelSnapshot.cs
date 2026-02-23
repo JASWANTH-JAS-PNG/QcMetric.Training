@@ -1443,6 +1443,80 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.ToTable("tr_TrainingGroups");
                 });
 
+            modelBuilder.Entity("QcMetric.Training.Domain.Entities.TrainingGroupCondition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Logic")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PlantLocationId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("TrainingGroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ValueId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrainingGroupId");
+
+                    b.ToTable("tr_TrainingGroupConditions");
+                });
+
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.TrainingGroupUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1632,6 +1706,17 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Navigation("TrainingCatalogue");
                 });
 
+            modelBuilder.Entity("QcMetric.Training.Domain.Entities.TrainingGroupCondition", b =>
+                {
+                    b.HasOne("QcMetric.Training.Domain.Entities.TrainingGroup", "TrainingGroup")
+                        .WithMany("GroupConditions")
+                        .HasForeignKey("TrainingGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TrainingGroup");
+                });
+
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.TrainingGroupUser", b =>
                 {
                     b.HasOne("QcMetric.Training.Domain.Entities.TrainingGroup", "TrainingGroup")
@@ -1678,6 +1763,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
 
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.TrainingGroup", b =>
                 {
+                    b.Navigation("GroupConditions");
+
                     b.Navigation("GroupUsers");
                 });
 #pragma warning restore 612, 618

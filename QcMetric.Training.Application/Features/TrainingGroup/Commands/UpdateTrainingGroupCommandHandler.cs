@@ -72,8 +72,12 @@ public class UpdateTrainingGroupCommandHandler : ICommandHandler<UpdateTrainingG
             await _repository.UpdateAsync(updated);
         }
 
-        // Re-fetch with users for the response
-        var withUsers = await _repository.GetByIdWithUsersAsync(updated.Id, Guid.Parse(tenantId));
+        // Build and replace TrainingGroupCondition records
+        var groupConditions = BuildGroupConditions(request.Request.Conditions, updated.Id, tenantId, plantLocationId, userId);
+        await _repository.ReplaceGroupConditionsAsync(updated.Id, groupConditions);
+
+        // Re-fetch with users and conditions for the response
+        var withUsers = await _repository.GetByIdWithUsersAndConditionsAsync(updated.Id, Guid.Parse(tenantId));
         var dto = TrainingGroupMapper.ToDto(withUsers ?? updated);
 
         return ValueDataResponse<TrainingGroupDto>.Success(dto, "Training group updated successfully");
@@ -127,5 +131,34 @@ public class UpdateTrainingGroupCommandHandler : ICommandHandler<UpdateTrainingG
         }
 
         return groupUsers;
+    }
+
+    private static List<Domain.Entities.TrainingGroupCondition> BuildGroupConditions(
+        List<GroupConditionInput>? conditions, Guid groupId, string tenantId, string plantLocationId, string userId)
+    {
+        var result = new List<Domain.Entities.TrainingGroupCondition>();
+        if (conditions == null || !conditions.Any()) return result;
+
+        var now = DateTime.UtcNow;
+        var order = 0;
+        foreach (var c in conditions)
+        {
+            result.Add(new Domain.Entities.TrainingGroupCondition
+            {
+                Id = Guid.NewGuid(),
+                TrainingGroupId = groupId,
+                Field = c.Field,
+                Operator = c.Operator,
+                Value = c.Value,
+                ValueId = c.ValueId,
+                Logic = c.Logic,
+                DisplayOrder = order++,
+                TenantId = tenantId,
+                PlantLocationId = plantLocationId,
+                CreatedAt = now,
+                CreatedBy = userId
+            });
+        }
+        return result;
     }
 }

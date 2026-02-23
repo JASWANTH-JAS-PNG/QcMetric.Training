@@ -123,6 +123,22 @@ public static class TrainingGroupMapper
             }
         }
 
+        // Map GroupConditions from junction table if loaded
+        if (entity.GroupConditions?.Any() == true)
+        {
+            dto.Conditions = entity.GroupConditions
+                .Where(c => !c.IsDeleted)
+                .OrderBy(c => c.DisplayOrder)
+                .Select(c => new GroupConditionDto
+                {
+                    Field = c.Field,
+                    Operator = c.Operator,
+                    Value = c.Value,
+                    ValueId = c.ValueId,
+                    Logic = c.Logic
+                }).ToList();
+        }
+
         return dto;
     }
 }

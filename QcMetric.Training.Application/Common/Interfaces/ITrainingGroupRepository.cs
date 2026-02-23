@@ -33,4 +33,6 @@ public interface ITrainingGroupRepository
     Task<bool> UpdateMemberCountAsync(Guid id, int count);
     Task<bool> SyncGroupMembersAsync(Guid id, Guid tenantId, List<string> userIds);
     Task ReplaceGroupUsersAsync(Guid trainingGroupId, List<TrainingGroupUser> newUsers);
+    Task ReplaceGroupConditionsAsync(Guid trainingGroupId, List<TrainingGroupCondition> newConditions);
+    Task<TrainingGroup?> GetByIdWithUsersAndConditionsAsync(Guid id, Guid tenantId);
 }
