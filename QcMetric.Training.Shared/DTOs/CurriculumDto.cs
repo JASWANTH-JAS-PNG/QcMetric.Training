@@ -18,6 +18,8 @@ public class TrainingWithSequenceDto
     public  required string Name { get; set; } = string.Empty;
     public int SequenceNumber { get; set; }
     public string TrainingType { get; set; } = string.Empty;
-     public string waitingPeriod { get; set; } = string.Empty;
-    public DateTime? waitingPeriodTime { get; set; }
+    /// <summary>Numeric waiting period value (e.g. 2)</summary>
+    public int? WaitingPeriodValue { get; set; }
+    /// <summary>Unit: Hours, Days, Month, Year</summary>
+    public string? WaitingPeriodUnit { get; set; }
 }

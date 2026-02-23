@@ -17,24 +17,28 @@ public class GetAllCurriculumsHandler : IQueryHandler<GetAllCurriculumsQuery, Li
 
     public async Task<List<CurriculumDto>> HandleAsync(GetAllCurriculumsQuery query, CancellationToken cancellationToken = default)
     {
+        // Tenant isolation and soft-delete are handled by ApplicationDbContext global query filter
         var data = await _repo.GetAllAsync();
 
         return data.Select(c => new CurriculumDto
         {
             Id = c.Id,
             Name = c.Name,
+            Description = c.Description,
             CurriculumCode = c.CurriculumCode,
+            VersionNumber = c.versionNumber,
+            Status = c.status,
             TrainingCount = c.CurriculumTrainings.Count,
             Trainings = c.CurriculumTrainings
                 .OrderBy(ct => ct.SequenceNumber)
                 .Select(ct => new TrainingWithSequenceDto
                 {
                     TrainingId = ct.TrainingId,
-                    Name = ct.Training.Name,
+                    Name = ct.Training.Title,
                     SequenceNumber = ct.SequenceNumber,
                     TrainingType = ct.TrainingType,
-                    waitingPeriod = ct.waitingPeriod,
-                    waitingPeriodTime = ct.waitingPeriodTime
+                    WaitingPeriodValue = ct.WaitingPeriodValue,
+                    WaitingPeriodUnit = ct.WaitingPeriodUnit
                 }).ToList()
         }).ToList();
     }

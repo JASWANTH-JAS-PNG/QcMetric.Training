@@ -53,9 +53,9 @@ public class CreateCurriculumHandler : ICommandHandler<CreateCurriculumCommand, 
                 {
                     TrainingId = t.TrainingId,
                     SequenceNumber = t.SequenceNumber,
-                    waitingPeriod = t.WaitingPeriod,
+                    WaitingPeriodValue = t.WaitingPeriodValue,
+                    WaitingPeriodUnit = t.WaitingPeriodUnit,
                     TrainingType = t.TrainingType,
-                    waitingPeriodTime = t.waitingPeriodTime
                 }).ToList()
         };
 

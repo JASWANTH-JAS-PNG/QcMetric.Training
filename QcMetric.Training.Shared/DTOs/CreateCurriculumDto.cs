@@ -13,7 +13,9 @@ public class CreateCurriculumTrainingDto
 {
     public Guid TrainingId { get; set; }
     public int SequenceNumber { get; set; }
-    public string WaitingPeriod { get; set; } = string.Empty;
+    /// <summary>Numeric waiting period value (e.g. 2)</summary>
+    public int? WaitingPeriodValue { get; set; }
+    /// <summary>Unit: Hours, Days, Month, Year</summary>
+    public string? WaitingPeriodUnit { get; set; }
     public string TrainingType { get; set; } = string.Empty;
-    public DateTime? waitingPeriodTime { get; set; }
 }

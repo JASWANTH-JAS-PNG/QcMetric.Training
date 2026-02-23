@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using QcMetric.Training.Infrastructure.Data;
 using QcMetric.Training.Application.Common.Interfaces;
 using QcMetric.Training.Domain.Entities;
+using QcMetric.Training.Shared.DTOs;
 
 namespace QcMetric.Training.Infrastructure.Repositories;
 
@@ -37,12 +38,21 @@ public class CurriculumRepository : ICurriculumRepository
     public void Update(Curriculum curriculum)
         => _context.Curriculums.Update(curriculum);
 
-    public void Delete(Curriculum curriculum)
-        => _context.Curriculums.Remove(curriculum);
+    public async Task SoftDeleteAsync(Guid id, string deletedBy)
+    {
+        var entity = await GetByIdAsync(id);
+        if (entity == null) return;
+
+        entity.IsDeleted = true;
+        entity.DeletedAt = DateTime.UtcNow;
+        entity.DeletedBy = deletedBy;
+
+        _context.Curriculums.Update(entity);
+    }
 
     public async Task<bool> TrainingIdsExistAsync(List<Guid> trainingIds)
     {
-        var count = await _context.Trainings
+        var count = await _context.TrainingCatalogues
             .CountAsync(t => trainingIds.Contains(t.Id));
 
         return count == trainingIds.Count;
@@ -54,7 +64,7 @@ public class CurriculumRepository : ICurriculumRepository
     /// </summary>
     public async Task<string> GenerateNextCurriculumCodeAsync(CancellationToken cancellationToken = default)
     {
-        // Get all curriculum codes that match the pattern CURR-###
+        // Get all curriculum codes that match the pattern CURR-### (global filter excludes soft-deleted)
         var existingCodes = await _context.Curriculums
             .Where(c => c.CurriculumCode.StartsWith(CurriculumCodePrefix))
             .Select(c => c.CurriculumCode)
@@ -80,4 +90,57 @@ public class CurriculumRepository : ICurriculumRepository
 
     public async Task SaveChangesAsync()
         => await _context.SaveChangesAsync();
+
+    public async Task<(List<CurriculumDto> Items, int TotalCount)> GetPaginatedAsync(
+        int pageIndex,
+        int pageSize,
+        string? searchTerm,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _context.Curriculums
+            .Include(c => c.CurriculumTrainings)
+                .ThenInclude(ct => ct.Training)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(c =>
+                c.Name.ToLower().Contains(term) ||
+                c.CurriculumCode.ToLower().Contains(term) ||
+                c.Description.ToLower().Contains(term));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(c => c.Name)
+            .Skip((pageIndex - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        var dtos = items.Select(c => new CurriculumDto
+        {
+            Id = c.Id,
+            Name = c.Name,
+            Description = c.Description,
+            CurriculumCode = c.CurriculumCode,
+            VersionNumber = c.versionNumber,
+            Status = c.status,
+            TrainingCount = c.CurriculumTrainings?.Count ?? 0,
+            Trainings = c.CurriculumTrainings?
+                .OrderBy(ct => ct.SequenceNumber)
+                .Select(ct => new TrainingWithSequenceDto
+                {
+                    TrainingId = ct.TrainingId,
+                    Name = ct.Training?.Title ?? string.Empty,
+                    SequenceNumber = ct.SequenceNumber,
+                    TrainingType = ct.TrainingType ?? string.Empty,
+                    WaitingPeriodValue = ct.WaitingPeriodValue,
+                    WaitingPeriodUnit = ct.WaitingPeriodUnit
+                }).ToList() ?? new List<TrainingWithSequenceDto>()
+        }).ToList();
+
+        return (dtos, totalCount);
+    }
 }

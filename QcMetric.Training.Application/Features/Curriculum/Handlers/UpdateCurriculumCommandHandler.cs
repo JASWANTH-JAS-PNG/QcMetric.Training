@@ -16,6 +16,7 @@ public class UpdateCurriculumCommandHandler : ICommandHandler<UpdateCurriculumCo
 
     public async Task<bool> HandleAsync(UpdateCurriculumCommand request, CancellationToken cancellationToken = default)
     {
+        // Tenant isolation and soft-delete are handled by ApplicationDbContext global query filter
         var curriculum = await _repo.GetByIdAsync(request.Id);
 
         if (curriculum == null)
@@ -61,9 +62,9 @@ public class UpdateCurriculumCommandHandler : ICommandHandler<UpdateCurriculumCo
                     CurriculumId = curriculum.Id,
                     TrainingId = t.TrainingId,
                     SequenceNumber = t.SequenceNumber,
-                    waitingPeriod = t.WaitingPeriod,
+                    WaitingPeriodValue = t.WaitingPeriodValue,
+                    WaitingPeriodUnit = t.WaitingPeriodUnit,
                     TrainingType = t.TrainingType,
-                    waitingPeriodTime = t.waitingPeriodTime
                 }).ToList();
         }
 

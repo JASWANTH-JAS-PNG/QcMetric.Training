@@ -103,17 +103,9 @@ public static class ServiceCollectionExtensions
         // Queries
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Curriculums.Queries.GetAllCurriculumsQuery, List<CurriculumDto>>, QcMetric.Training.Application.Features.Curriculums.Handlers.GetAllCurriculumsHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Curriculums.Queries.GetCurriculumByIdQuery, CurriculumDto?>, QcMetric.Training.Application.Features.Curriculums.Handlers.GetCurriculumByIdQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Curriculums.Queries.GetCurriculumsPaginatedQuery, PaginatedListResponse<CurriculumDto>>, QcMetric.Training.Application.Features.Curriculums.Handlers.GetCurriculumsPaginatedQueryHandler>();
 
-        // --- CurriculumTraining registrations ---
-        // Queries
-        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.CurriculumTraining.Queries.GetAllCurriculumTrainingsQuery, List<QcMetric.Training.Shared.DTOs.SharedMetadata.CurriculumTrainingDto>>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.GetAllCurriculumTrainingsQueryHandler>();
-        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.CurriculumTraining.Queries.GetCurriculumTrainingByIdQuery, QcMetric.Training.Shared.DTOs.SharedMetadata.CurriculumTrainingDto?>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.GetCurriculumTrainingByIdQueryHandler>();
-        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.CurriculumTraining.Queries.GetCurriculumTrainingsByCurriculumIdQuery, List<QcMetric.Training.Shared.DTOs.SharedMetadata.CurriculumTrainingDto>>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.GetCurriculumTrainingsByCurriculumIdQueryHandler>();
-
-        // Commands
-        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.CurriculumTraining.Commands.CreateCurriculumTrainingCommand, bool>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.CreateCurriculumTrainingCommandHandler>();
-        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.CurriculumTraining.Commands.UpdateCurriculumTrainingCommand, bool>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.UpdateCurriculumTrainingCommandHandler>();
-        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.CurriculumTraining.Commands.DeleteCurriculumTrainingCommand, bool>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.DeleteCurriculumTrainingCommandHandler>();
+        // CurriculumTraining handlers removed - managed via Curriculums commands/handlers
         // Register TrainingCatalogue Command Handlers
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateTrainingCatalogueCommand, ValueDataResponse<TrainingCatalogueDto>>, CreateTrainingCatalogueCommandHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateTrainingCatalogueCommand, ValueDataResponse<TrainingCatalogueDto>>, UpdateTrainingCatalogueCommandHandler>();

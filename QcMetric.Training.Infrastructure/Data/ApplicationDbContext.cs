@@ -25,7 +25,6 @@ public class ApplicationDbContext : DbContext
     // DbSets
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Category> Categories => Set<Category>();
-    public DbSet<CurriculumTraining> CurriculumTrainings => Set<CurriculumTraining>();
     public DbSet<ExternalClientMaster> ExternalClientMasters => Set<ExternalClientMaster>();
     public DbSet<MeetingPlatform> MeetingPlatforms => Set<MeetingPlatform>();
     public DbSet<Room> Rooms => Set<Room>();
@@ -42,7 +41,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<TrainingCatalogueMaterial> TrainingCatalogueMaterials => Set<TrainingCatalogueMaterial>();
 
     public DbSet<Curriculum> Curriculums => Set<Curriculum>();
-    public DbSet<Training1> Trainings => Set<Training1>();
+    public DbSet<CurriculumTraining> CurriculumTrainings => Set<CurriculumTraining>();
 
     // === READ-ONLY ENTITIES FROM TENANTDB (Managed by AuthService) ===
     /// <summary>

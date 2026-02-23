@@ -91,6 +91,26 @@ public class AppAuthPolicies : AuthPolicies
     public const string CategoryManage = "Require:Category.Manage";
 
     // ============================================================================
+    // CURRICULUM POLICIES
+    // ============================================================================
+
+    /// <summary>Requires curriculum view permission</summary>
+    [PolicyDefinition(PermissionCombineMode.RequireAny, "Curriculum.View", "Curriculum.Read")]
+    public const string CurriculumView = "Require:Curriculum.View";
+
+    /// <summary>Requires curriculum creation permission</summary>
+    [PolicyDefinition(PermissionCombineMode.RequireAll, "Curriculum.Create")]
+    public const string CurriculumCreate = "Require:Curriculum.Create";
+
+    /// <summary>Requires curriculum update permission</summary>
+    [PolicyDefinition(PermissionCombineMode.RequireAll, "Curriculum.Update")]
+    public const string CurriculumUpdate = "Require:Curriculum.Update";
+
+    /// <summary>Requires curriculum deletion permission</summary>
+    [PolicyDefinition(PermissionCombineMode.RequireAll, "Curriculum.Delete")]
+    public const string CurriculumDelete = "Require:Curriculum.Delete";
+
+    // ============================================================================
     // ADMIN POLICIES
     // ============================================================================
 
