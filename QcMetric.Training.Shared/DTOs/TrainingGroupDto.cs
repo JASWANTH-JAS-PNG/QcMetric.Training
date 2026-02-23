@@ -1,6 +1,18 @@
 namespace QcMetric.Training.Shared.DTOs;
 
 /// <summary>
+/// Condition DTO for condition-based training groups
+/// </summary>
+public class GroupConditionDto
+{
+    public string Field { get; set; } = string.Empty;
+    public string Operator { get; set; } = "is equal to";
+    public string Value { get; set; } = string.Empty;
+    public string ValueId { get; set; } = string.Empty;
+    public string Logic { get; set; } = "And";
+}
+
+/// <summary>
 /// Training Group DTO
 /// </summary>
 public class TrainingGroupDto
@@ -34,6 +46,7 @@ public class TrainingGroupDto
     public string? UpdatedBy { get; set; }
 
     // Related data
+    public List<GroupConditionDto>? Conditions { get; set; }
     public List<GroupMemberDto>? Members { get; set; }
     public List<TrainingGroupUserDto>? GroupUsers { get; set; }
     public CompletionStatsDto? CompletionStats { get; set; }

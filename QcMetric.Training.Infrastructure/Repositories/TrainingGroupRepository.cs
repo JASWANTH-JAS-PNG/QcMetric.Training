@@ -63,6 +63,7 @@ public class TrainingGroupRepository : ITrainingGroupRepository
         var tenantIdStr = tenantId.ToString();
         return await _context.TrainingGroups
             .Include(x => x.GroupUsers.Where(u => !u.IsDeleted))
+            .Include(x => x.GroupConditions.Where(c => !c.IsDeleted))
             .FirstOrDefaultAsync(x => x.Id == id && x.TenantId == tenantIdStr && !x.IsDeleted);
     }
 
@@ -134,6 +135,7 @@ public class TrainingGroupRepository : ITrainingGroupRepository
         var tenantIdStr = tenantId.ToString();
         var query = _context.TrainingGroups
             .Include(x => x.GroupUsers.Where(u => !u.IsDeleted))
+            .Include(x => x.GroupConditions.Where(c => !c.IsDeleted))
             .Where(x => x.TenantId == tenantIdStr && !x.IsDeleted);
 
         query = ApplyFilters(query, searchTerm, groupType, status, isActive);
@@ -259,5 +261,35 @@ public class TrainingGroupRepository : ITrainingGroupRepository
         }
 
         await _context.SaveChangesAsync();
+    }
+
+    public async Task ReplaceGroupConditionsAsync(Guid trainingGroupId, List<TrainingGroupCondition> newConditions)
+    {
+        // Remove existing conditions
+        var existing = await _context.TrainingGroupConditions
+            .Where(x => x.TrainingGroupId == trainingGroupId)
+            .ToListAsync();
+
+        if (existing.Any())
+        {
+            _context.TrainingGroupConditions.RemoveRange(existing);
+        }
+
+        // Add new conditions
+        if (newConditions.Any())
+        {
+            await _context.TrainingGroupConditions.AddRangeAsync(newConditions);
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<TrainingGroup?> GetByIdWithUsersAndConditionsAsync(Guid id, Guid tenantId)
+    {
+        var tenantIdStr = tenantId.ToString();
+        return await _context.TrainingGroups
+            .Include(x => x.GroupUsers.Where(u => !u.IsDeleted))
+            .Include(x => x.GroupConditions.Where(c => !c.IsDeleted))
+            .FirstOrDefaultAsync(x => x.Id == id && x.TenantId == tenantIdStr && !x.IsDeleted);
     }
 }

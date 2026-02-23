@@ -3,6 +3,18 @@ using System.ComponentModel.DataAnnotations;
 namespace QcMetric.Training.Shared.DTOs.Requests;
 
 /// <summary>
+/// A single condition row for condition-based groups
+/// </summary>
+public class GroupConditionInput
+{
+    public string Field { get; set; } = string.Empty;
+    public string Operator { get; set; } = "is equal to";
+    public string Value { get; set; } = string.Empty;
+    public string ValueId { get; set; } = string.Empty;
+    public string Logic { get; set; } = "And";
+}
+
+/// <summary>
 /// Group user input for create/update requests
 /// </summary>
 public class GroupUserInput
@@ -57,6 +69,11 @@ public class CreateTrainingGroupRequest
     /// Structured group users with location/department/role metadata
     /// </summary>
     public List<GroupUserInput>? GroupUsers { get; set; }
+
+    /// <summary>
+    /// Conditions for condition-based groups
+    /// </summary>
+    public List<GroupConditionInput>? Conditions { get; set; }
     
     public int DisplayOrder { get; set; }
     
@@ -106,6 +123,11 @@ public class UpdateTrainingGroupRequest
     /// Structured group users with location/department/role metadata
     /// </summary>
     public List<GroupUserInput>? GroupUsers { get; set; }
+
+    /// <summary>
+    /// Conditions for condition-based groups
+    /// </summary>
+    public List<GroupConditionInput>? Conditions { get; set; }
     
     public int DisplayOrder { get; set; }
     

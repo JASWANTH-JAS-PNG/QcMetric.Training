@@ -14,6 +14,8 @@ using QcMetric.Training.Application.Features.TrainingGroup.Commands;
 using QcMetric.Training.Application.Features.TrainingGroup.Queries;
 using QcMetric.Training.Application.Features.Exam.Commands;
 using QcMetric.Training.Application.Features.Exam.Queries;
+using QcMetric.Training.Application.Features.TrainingCatalogue.Commands;
+using QcMetric.Training.Application.Features.TrainingCatalogue.Queries;
 using QcMetric.Training.Shared.DTOs;
 using QcMetric.Training.Shared.Common;
 using QcMetric.Training.Shared.Response;
@@ -112,6 +114,16 @@ public static class ServiceCollectionExtensions
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.CurriculumTraining.Commands.CreateCurriculumTrainingCommand, bool>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.CreateCurriculumTrainingCommandHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.CurriculumTraining.Commands.UpdateCurriculumTrainingCommand, bool>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.UpdateCurriculumTrainingCommandHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.CurriculumTraining.Commands.DeleteCurriculumTrainingCommand, bool>, QcMetric.Training.Application.Features.CurriculumTraining.Handlers.DeleteCurriculumTrainingCommandHandler>();
+        // Register TrainingCatalogue Command Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateTrainingCatalogueCommand, ValueDataResponse<TrainingCatalogueDto>>, CreateTrainingCatalogueCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateTrainingCatalogueCommand, ValueDataResponse<TrainingCatalogueDto>>, UpdateTrainingCatalogueCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<DeleteTrainingCatalogueCommand, DataResponse>, DeleteTrainingCatalogueCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateTrainingCatalogueStatusCommand, ValueDataResponse<TrainingCatalogueDto>>, UpdateTrainingCatalogueStatusCommandHandler>();
+
+        // Register TrainingCatalogue Query Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllTrainingCataloguesQuery, PaginatedListResponse<TrainingCatalogueDto>>, GetAllTrainingCataloguesQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingCatalogueByIdQuery, ValueDataResponse<TrainingCatalogueDto>>, GetTrainingCatalogueByIdQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingCatalogueStatsQuery, ValueDataResponse<TrainingCatalogueStatsDto>>, GetTrainingCatalogueStatsQueryHandler>();
 
         // Register AutoMapper (if needed)
         // services.AddAutoMapper(typeof(ServiceCollectionExtensions).Assembly);

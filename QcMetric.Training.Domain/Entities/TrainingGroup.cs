@@ -111,4 +111,9 @@ public class TrainingGroup : BaseEntity<Guid>
     /// Navigation property: users belonging to this group
     /// </summary>
     public ICollection<TrainingGroupUser> GroupUsers { get; set; } = new List<TrainingGroupUser>();
+
+    /// <summary>
+    /// Navigation property: condition rows for condition-based groups
+    /// </summary>
+    public ICollection<TrainingGroupCondition> GroupConditions { get; set; } = new List<TrainingGroupCondition>();
 }

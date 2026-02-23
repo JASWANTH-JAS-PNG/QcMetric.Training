@@ -31,11 +31,15 @@ public class ApplicationDbContext : DbContext
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<TrainingGroup> TrainingGroups => Set<TrainingGroup>();
     public DbSet<TrainingGroupUser> TrainingGroupUsers => Set<TrainingGroupUser>();
+    public DbSet<TrainingGroupCondition> TrainingGroupConditions => Set<TrainingGroupCondition>();
     public DbSet<Exam> Exams => Set<Exam>();
     public DbSet<ExamQuestion> ExamQuestions => Set<ExamQuestion>();
     public DbSet<ExamQuestionOption> ExamQuestionOptions => Set<ExamQuestionOption>();
     public DbSet<ExamQuestionMatchingItem> ExamQuestionMatchingItems => Set<ExamQuestionMatchingItem>();
     public DbSet<ExamQuestionOrderItem> ExamQuestionOrderItems => Set<ExamQuestionOrderItem>();
+    public DbSet<TrainingCatalogue> TrainingCatalogues => Set<TrainingCatalogue>();
+    public DbSet<TrainingCataloguePrerequisite> TrainingCataloguePrerequisites => Set<TrainingCataloguePrerequisite>();
+    public DbSet<TrainingCatalogueMaterial> TrainingCatalogueMaterials => Set<TrainingCatalogueMaterial>();
 
     public DbSet<Curriculum> Curriculums => Set<Curriculum>();
     public DbSet<Training1> Trainings => Set<Training1>();
@@ -62,6 +66,25 @@ public class ApplicationDbContext : DbContext
         // BUSINESSSHARED ENTITIES - Configure without prefix (shared tables)
         // ========================================
         ConfigureTenantUser(modelBuilder);
+
+        // ========================================
+        // TRAININGGROUPCONDITION CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingGroupCondition>(entity =>
+        {
+            entity.HasIndex(e => e.TrainingGroupId);
+
+            entity.HasOne(e => e.TrainingGroup)
+                .WithMany(g => g.GroupConditions)
+                .HasForeignKey(e => e.TrainingGroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.Field).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Operator).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Value).HasMaxLength(500);
+            entity.Property(e => e.ValueId).HasMaxLength(200);
+            entity.Property(e => e.Logic).HasMaxLength(10).IsRequired();
+        });
 
         // ========================================
         // TRAININGGROUPUSER CONFIGURATION
@@ -180,6 +203,86 @@ public class ApplicationDbContext : DbContext
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.Property(e => e.Text).HasMaxLength(2000).IsRequired();
+        });
+
+        // ========================================
+        // TRAININGCATALOGUE CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingCatalogue>(entity =>
+        {
+            entity.HasIndex(e => e.Code);
+            entity.HasIndex(e => e.TenantId);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.CategoryId);
+            entity.HasIndex(e => e.ExamId);
+            entity.HasIndex(e => e.ExternalClientId);
+            entity.HasIndex(e => e.MeetingPlatformId);
+            entity.HasIndex(e => new { e.TenantId, e.Code }).IsUnique();
+
+            entity.Property(e => e.Title).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Code).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.Version).HasMaxLength(20);
+            entity.Property(e => e.ExternalClientName).HasMaxLength(200);
+            entity.Property(e => e.Description).HasMaxLength(4000);
+            entity.Property(e => e.Instructions).HasMaxLength(2000);
+            entity.Property(e => e.CategoryName).HasMaxLength(200);
+            entity.Property(e => e.SubCategories).HasMaxLength(1000);
+            entity.Property(e => e.TrainingType).HasMaxLength(50);
+            entity.Property(e => e.DeliveryMode).HasMaxLength(50);
+            entity.Property(e => e.DurationUnit).HasMaxLength(20);
+            entity.Property(e => e.MinimumTimeUnit).HasMaxLength(20);
+            entity.Property(e => e.MeetingPlatformName).HasMaxLength(200);
+            entity.Property(e => e.MeetingLink).HasMaxLength(500);
+            entity.Property(e => e.DepartmentIds).HasMaxLength(4000);
+            entity.Property(e => e.DepartmentNames).HasMaxLength(4000);
+            entity.Property(e => e.LocationIds).HasMaxLength(4000);
+            entity.Property(e => e.LocationNames).HasMaxLength(4000);
+            entity.Property(e => e.AssignedUserIds).HasMaxLength(4000);
+            entity.Property(e => e.AssignedUserNames).HasMaxLength(4000);
+            entity.Property(e => e.TrainerIds).HasMaxLength(4000);
+            entity.Property(e => e.TrainerNames).HasMaxLength(4000);
+            entity.Property(e => e.ExamName).HasMaxLength(200);
+            entity.Property(e => e.CertificationValidity).HasMaxLength(50);
+            entity.Property(e => e.TrainingReviewerId).HasMaxLength(100);
+            entity.Property(e => e.TrainingReviewerName).HasMaxLength(200);
+            entity.Property(e => e.Tags).HasMaxLength(4000);
+        });
+
+        // ========================================
+        // TRAININGCATALOGUEPREREQUISITE CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingCataloguePrerequisite>(entity =>
+        {
+            entity.HasIndex(e => e.TrainingCatalogueId);
+            entity.HasIndex(e => new { e.TrainingCatalogueId, e.PrerequisiteTrainingId });
+
+            entity.HasOne(e => e.TrainingCatalogue)
+                .WithMany(t => t.Prerequisites)
+                .HasForeignKey(e => e.TrainingCatalogueId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.PrerequisiteTitle).HasMaxLength(200);
+            entity.Property(e => e.PrerequisiteCode).HasMaxLength(50);
+        });
+
+        // ========================================
+        // TRAININGCATALOGUEMATERIAL CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingCatalogueMaterial>(entity =>
+        {
+            entity.HasIndex(e => e.TrainingCatalogueId);
+
+            entity.HasOne(e => e.TrainingCatalogue)
+                .WithMany(t => t.Materials)
+                .HasForeignKey(e => e.TrainingCatalogueId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.FileName).HasMaxLength(500).IsRequired();
+            entity.Property(e => e.FileType).HasMaxLength(100);
+            entity.Property(e => e.MaterialCategory).HasMaxLength(100);
+            entity.Property(e => e.StorageUrl).HasMaxLength(1000);
+            entity.Property(e => e.Status).HasMaxLength(20);
+            entity.Property(e => e.MandatoryOption).HasMaxLength(20);
         });
 
         // Apply configurations
