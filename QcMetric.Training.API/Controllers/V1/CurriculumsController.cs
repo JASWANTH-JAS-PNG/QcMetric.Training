@@ -171,4 +171,33 @@ public class CurriculumsController : ControllerBase
             return NotFound(ValueDataResponse<bool>.Failure("Curriculum not found"));
         return Ok(ValueDataResponse<bool>.Success(true, "Curriculum deleted successfully"));
     }
+
+    /// <summary>
+    /// Delete a single training entry (CurriculumTraining) from a curriculum.
+    /// The parent curriculum is NOT affected — only the child row is soft-deleted.
+    /// </summary>
+    [HttpDelete("{curriculumId:guid}/trainings/{curriculumTrainingId:guid}")]
+    //[Authorize(Policy = AppAuthPolicies.CurriculumUpdate)]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValueDataResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ValueDataResponse<bool>>> DeleteTraining(
+        Guid curriculumId,
+        Guid curriculumTrainingId,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Deleting CurriculumTraining {CurriculumTrainingId} from Curriculum {CurriculumId}",
+            curriculumTrainingId, curriculumId);
+
+        var command = new DeleteCurriculumTrainingCommand
+        {
+            CurriculumId = curriculumId,
+            CurriculumTrainingId = curriculumTrainingId
+        };
+
+        var success = await _commandDispatcher.DispatchAsync(command, cancellationToken);
+        if (!success)
+            return NotFound(ValueDataResponse<bool>.Failure("Curriculum training entry not found"));
+        return Ok(ValueDataResponse<bool>.Success(true, "Curriculum training entry deleted successfully"));
+    }
 }

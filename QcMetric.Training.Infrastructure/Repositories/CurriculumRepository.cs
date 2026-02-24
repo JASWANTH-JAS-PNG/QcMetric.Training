@@ -91,6 +91,26 @@ public class CurriculumRepository : ICurriculumRepository
     public async Task SaveChangesAsync()
         => await _context.SaveChangesAsync();
 
+    public async Task<bool> SoftDeleteCurriculumTrainingAsync(
+        Guid curriculumId,
+        Guid curriculumTrainingId,
+        string deletedBy,
+        CancellationToken cancellationToken = default)
+    {
+        var entity = await _context.CurriculumTrainings
+            .FirstOrDefaultAsync(ct => ct.Id == curriculumTrainingId && ct.CurriculumId == curriculumId, cancellationToken);
+
+        if (entity == null)
+            return false;
+
+        entity.IsDeleted = true;
+        entity.DeletedAt = DateTime.UtcNow;
+        entity.DeletedBy = deletedBy;
+        _context.CurriculumTrainings.Update(entity);
+        await _context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     public async Task<(List<CurriculumDto> Items, int TotalCount)> GetPaginatedAsync(
         int pageIndex,
         int pageSize,
@@ -132,6 +152,7 @@ public class CurriculumRepository : ICurriculumRepository
                 .OrderBy(ct => ct.SequenceNumber)
                 .Select(ct => new TrainingWithSequenceDto
                 {
+                    CurriculumTrainingId = ct.Id,
                     TrainingId = ct.TrainingId,
                     Name = ct.Training?.Title ?? string.Empty,
                     SequenceNumber = ct.SequenceNumber,

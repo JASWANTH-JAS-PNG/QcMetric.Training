@@ -13,6 +13,7 @@ public interface ICurriculumRepository
     Task<bool> TrainingIdsExistAsync(List<Guid> trainingIds);
     Task<string> GenerateNextCurriculumCodeAsync(CancellationToken cancellationToken = default);
     Task SaveChangesAsync();
+    Task<bool> SoftDeleteCurriculumTrainingAsync(Guid curriculumId, Guid curriculumTrainingId, string deletedBy, CancellationToken cancellationToken = default);
     Task<(List<CurriculumDto> Items, int TotalCount)> GetPaginatedAsync(
         int pageIndex,
         int pageSize,

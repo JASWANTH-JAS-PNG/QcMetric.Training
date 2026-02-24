@@ -35,6 +35,7 @@ public class GetCurriculumByIdQueryHandler : IQueryHandler<GetCurriculumByIdQuer
                 .OrderBy(ct => ct.SequenceNumber)
                 .Select(ct => new TrainingWithSequenceDto
                 {
+                    CurriculumTrainingId = ct.Id,
                     TrainingId = ct.TrainingId,
                     Name = ct.Training.Title,
                     SequenceNumber = ct.SequenceNumber,

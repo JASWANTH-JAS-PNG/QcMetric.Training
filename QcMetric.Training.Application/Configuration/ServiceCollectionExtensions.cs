@@ -99,6 +99,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Curriculums.Commands.CreateCurriculumCommand, Guid>, QcMetric.Training.Application.Features.Curriculums.Handlers.CreateCurriculumHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Curriculums.Commands.UpdateCurriculumCommand, bool>, QcMetric.Training.Application.Features.Curriculums.Handlers.UpdateCurriculumCommandHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Curriculums.Commands.DeleteCurriculumCommand, bool>, QcMetric.Training.Application.Features.Curriculums.Handlers.DeleteCurriculumCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Curriculums.Commands.DeleteCurriculumTrainingCommand, bool>, QcMetric.Training.Application.Features.Curriculums.Handlers.DeleteCurriculumTrainingCommandHandler>();
 
         // Queries
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Curriculums.Queries.GetAllCurriculumsQuery, List<CurriculumDto>>, QcMetric.Training.Application.Features.Curriculums.Handlers.GetAllCurriculumsHandler>();

@@ -12,6 +12,11 @@ public class UpdateCurriculumRequest
 
 public class UpdateCurriculumTrainingDto
 {
+    /// <summary>
+    /// Set to the existing CurriculumTrainingId to update that row.
+    /// Leave null or Guid.Empty to insert a new training entry.
+    /// </summary>
+    public Guid? CurriculumTrainingId { get; set; }
     public Guid TrainingId { get; set; }
     public int SequenceNumber { get; set; }
     /// <summary>Numeric waiting period value (e.g. 2)</summary>

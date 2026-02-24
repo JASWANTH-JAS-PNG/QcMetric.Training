@@ -14,6 +14,7 @@ public class CurriculumDto
 
 public class TrainingWithSequenceDto
 {
+    public Guid CurriculumTrainingId { get; set; }
     public Guid TrainingId { get; set; }
     public  required string Name { get; set; } = string.Empty;
     public int SequenceNumber { get; set; }
