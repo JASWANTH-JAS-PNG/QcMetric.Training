@@ -29,6 +29,10 @@ public class GetAllCurriculumsHandler : IQueryHandler<GetAllCurriculumsQuery, Li
             VersionNumber = c.versionNumber,
             Status = c.status,
             TrainingCount = c.CurriculumTrainings.Count,
+            CreatedAt = c.CreatedAt,
+            CreatedBy = c.CreatedBy,
+            UpdatedAt = c.UpdatedAt,
+            UpdatedBy = c.UpdatedBy,
             Trainings = c.CurriculumTrainings
                 .OrderBy(ct => ct.SequenceNumber)
                 .Select(ct => new TrainingWithSequenceDto

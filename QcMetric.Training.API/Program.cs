@@ -115,7 +115,7 @@ try
     // ⭐ STEP 5: CONFIGURE QCMETRIC PLATFORM
     try
     {
-        builder.Services.AddQcMetricPlatform(builder.Configuration, platform =>
+            builder.Services.AddQcMetricPlatform(builder.Configuration, platform =>
         {
             platform
                 // IMPORTANT: BusinessShared MUST be first (registers IRolePolicyLookupService)

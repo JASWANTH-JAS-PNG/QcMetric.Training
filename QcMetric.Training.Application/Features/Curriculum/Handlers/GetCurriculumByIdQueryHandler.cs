@@ -31,6 +31,10 @@ public class GetCurriculumByIdQueryHandler : IQueryHandler<GetCurriculumByIdQuer
             VersionNumber = curriculum.versionNumber,
             Status = curriculum.status,
             TrainingCount = curriculum.CurriculumTrainings.Count,
+            CreatedAt = curriculum.CreatedAt,
+            CreatedBy = curriculum.CreatedBy,
+            UpdatedAt = curriculum.UpdatedAt,
+            UpdatedBy = curriculum.UpdatedBy,
             Trainings = curriculum.CurriculumTrainings
                 .OrderBy(ct => ct.SequenceNumber)
                 .Select(ct => new TrainingWithSequenceDto

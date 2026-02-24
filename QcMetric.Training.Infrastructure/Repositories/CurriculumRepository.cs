@@ -148,6 +148,10 @@ public class CurriculumRepository : ICurriculumRepository
             VersionNumber = c.versionNumber,
             Status = c.status,
             TrainingCount = c.CurriculumTrainings?.Count ?? 0,
+            CreatedAt = c.CreatedAt,
+            CreatedBy = c.CreatedBy,
+            UpdatedAt = c.UpdatedAt,
+            UpdatedBy = c.UpdatedBy,
             Trainings = c.CurriculumTrainings?
                 .OrderBy(ct => ct.SequenceNumber)
                 .Select(ct => new TrainingWithSequenceDto
