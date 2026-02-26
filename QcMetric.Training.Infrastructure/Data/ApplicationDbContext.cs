@@ -303,6 +303,25 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.MandatoryOption).HasMaxLength(20);
         });
 
+        // ========================================
+        // CLASSROOMATTENDANCE CONFIGURATION
+        // ========================================
+        // Use NoAction on both FKs to avoid multiple cascade paths from ClassroomSessions:
+        //   ClassroomSessions → ClassroomSessionParticipants → ClassroomAttendances  (path 1)
+        //   ClassroomSessions → ClassroomAttendances                                  (path 2)
+        modelBuilder.Entity<ClassroomAttendance>(entity =>
+        {
+            entity.HasOne(e => e.Session)
+                .WithMany(s => s.AttendanceRecords)
+                .HasForeignKey(e => e.SessionId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.Participant)
+                .WithMany()
+                .HasForeignKey(e => e.ParticipantId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
         // Apply configurations
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
