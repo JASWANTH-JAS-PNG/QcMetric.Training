@@ -3,15 +3,36 @@ using QcMetric.Training.Domain.Common;
 namespace QcMetric.Training.Domain.Entities;
 
 /// <summary>
-/// Junction table linking TrainingGroup to its members with their associated metadata.
-/// Tracks which users belong to a group, along with their location, department, and role context.
+/// Polymorphic user-mapping table for TrainingGroup members, TrainingCatalogue trainers, verifiers, etc.
+/// Uses EntityId/EntityCode/EntityType to support multiple parent entity types.
 /// </summary>
 public class TrainingGroupUser : BaseEntity<Guid>
 {
+    // ===== Polymorphic Entity Reference =====
+
     /// <summary>
-    /// Foreign key to TrainingGroup
+    /// The ID of the parent entity (TrainingGroup.Id, TrainingCatalogue.Id, etc.)
     /// </summary>
-    public Guid TrainingGroupId { get; set; }
+    public Guid EntityId { get; set; }
+
+    /// <summary>
+    /// The type of parent entity: "TrainingGroup", "TrainingCatalogue"
+    /// </summary>
+    public string EntityCode { get; set; } = "TrainingGroup";
+
+    /// <summary>
+    /// The role of this user mapping: "Member", "Trainer", "TrainingVerifier"
+    /// </summary>
+    public string EntityType { get; set; } = "Member";
+
+    // ===== Legacy FK (kept for backward compatibility with TrainingGroup navigation) =====
+
+    /// <summary>
+    /// Foreign key to TrainingGroup (nullable – only set when EntityCode == "TrainingGroup")
+    /// </summary>
+    public Guid? TrainingGroupId { get; set; }
+
+    // ===== User Information =====
 
     /// <summary>
     /// The user ID (from Auth service)
@@ -28,8 +49,10 @@ public class TrainingGroupUser : BaseEntity<Guid>
     /// </summary>
     public string? Email { get; set; }
 
+    // ===== Location / Department / Role Context =====
+
     /// <summary>
-    /// The location ID this user is associated with in the group context
+    /// The location ID this user is associated with in context
     /// </summary>
     public string? LocationId { get; set; }
 
@@ -39,7 +62,7 @@ public class TrainingGroupUser : BaseEntity<Guid>
     public string? LocationName { get; set; }
 
     /// <summary>
-    /// The department ID this user is associated with in the group context
+    /// The department ID this user is associated with in context
     /// </summary>
     public string? DepartmentId { get; set; }
 
@@ -49,7 +72,7 @@ public class TrainingGroupUser : BaseEntity<Guid>
     public string? DepartmentName { get; set; }
 
     /// <summary>
-    /// The role ID this user is associated with in the group context
+    /// The role ID this user is associated with in context
     /// </summary>
     public string? RoleId { get; set; }
 
@@ -58,8 +81,10 @@ public class TrainingGroupUser : BaseEntity<Guid>
     /// </summary>
     public string? RoleName { get; set; }
 
+    // ===== Navigation Properties =====
+
     /// <summary>
-    /// Navigation property to the parent TrainingGroup
+    /// Navigation property to the parent TrainingGroup (only when EntityCode == "TrainingGroup")
     /// </summary>
-    public TrainingGroup TrainingGroup { get; set; } = null!;
+    public TrainingGroup? TrainingGroup { get; set; }
 }

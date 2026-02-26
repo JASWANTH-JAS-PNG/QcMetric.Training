@@ -96,6 +96,9 @@ public class UpdateTrainingGroupCommandHandler : ICommandHandler<UpdateTrainingG
                 groupUsers.Add(new Domain.Entities.TrainingGroupUser
                 {
                     Id = Guid.NewGuid(),
+                    EntityId = groupId,
+                    EntityCode = "TrainingGroup",
+                    EntityType = "Member",
                     TrainingGroupId = groupId,
                     UserId = gu.UserId,
                     UserName = gu.UserName,
@@ -120,6 +123,9 @@ public class UpdateTrainingGroupCommandHandler : ICommandHandler<UpdateTrainingG
                 groupUsers.Add(new Domain.Entities.TrainingGroupUser
                 {
                     Id = Guid.NewGuid(),
+                    EntityId = groupId,
+                    EntityCode = "TrainingGroup",
+                    EntityType = "Member",
                     TrainingGroupId = groupId,
                     UserId = uid,
                     TenantId = tenantId,

@@ -86,21 +86,32 @@ public class ApplicationDbContext : DbContext
         });
 
         // ========================================
-        // TRAININGGROUPUSER CONFIGURATION
+        // TRAININGGROUPUSER CONFIGURATION (Polymorphic user-mapping table)
         // ========================================
         modelBuilder.Entity<TrainingGroupUser>(entity =>
         {
-            entity.HasIndex(e => new { e.TrainingGroupId, e.UserId }).IsUnique();
+            // Polymorphic unique constraint: one user per entity + entity type
+            entity.HasIndex(e => new { e.EntityId, e.UserId, e.EntityType }).IsUnique();
+            entity.HasIndex(e => e.EntityId);
+            entity.HasIndex(e => e.EntityCode);
+            entity.HasIndex(e => e.EntityType);
             entity.HasIndex(e => e.TrainingGroupId);
             entity.HasIndex(e => e.UserId);
             entity.HasIndex(e => e.DepartmentId);
             entity.HasIndex(e => e.RoleId);
             entity.HasIndex(e => e.LocationId);
 
+            // Optional FK to TrainingGroup (only for EntityCode == "TrainingGroup")
             entity.HasOne(e => e.TrainingGroup)
                 .WithMany(g => g.GroupUsers)
                 .HasForeignKey(e => e.TrainingGroupId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Polymorphic columns
+            entity.Property(e => e.EntityId).IsRequired();
+            entity.Property(e => e.EntityCode).HasMaxLength(50).IsRequired().HasDefaultValue("TrainingGroup");
+            entity.Property(e => e.EntityType).HasMaxLength(50).IsRequired().HasDefaultValue("Member");
 
             entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
             entity.Property(e => e.UserName).HasMaxLength(200);

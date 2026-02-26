@@ -69,6 +69,9 @@ public static class TrainingGroupMapper
                 {
                     Id = gu.Id,
                     TrainingGroupId = gu.TrainingGroupId,
+                    EntityId = gu.EntityId,
+                    EntityCode = gu.EntityCode,
+                    EntityType = gu.EntityType,
                     UserId = gu.UserId,
                     UserName = gu.UserName,
                     Email = gu.Email,

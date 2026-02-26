@@ -48,6 +48,14 @@ public class CreateTrainingCatalogueCommandHandler : ICommandHandler<CreateTrain
                 return ValueDataResponse<TrainingCatalogueDto>.Failure($"Training code '{code}' already exists");
         }
 
+        // Check for duplicate title
+        if (!string.IsNullOrWhiteSpace(req.Title))
+        {
+            var existingByTitle = await _repository.GetByTitleAsync(req.Title, Guid.Parse(tenantId));
+            if (existingByTitle != null)
+                return ValueDataResponse<TrainingCatalogueDto>.Failure($"Training title '{req.Title}' already exists");
+        }
+
         // Parse status
         var status = TrainingCatalogueStatus.Draft;
         if (!string.IsNullOrEmpty(req.Status) && Enum.TryParse<TrainingCatalogueStatus>(req.Status.Replace(" ", ""), true, out var parsedStatus))
@@ -168,7 +176,66 @@ public class CreateTrainingCatalogueCommandHandler : ICommandHandler<CreateTrain
         }
 
         var created = await _repository.AddAsync(entity);
+
+        // Save trainer users to TrainingGroupUsers table
+        if (req.TrainerUsers != null && req.TrainerUsers.Any())
+        {
+            var trainerUsers = req.TrainerUsers.Select(u => new TrainingGroupUser
+            {
+                Id = Guid.NewGuid(),
+                EntityId = entity.Id,
+                EntityCode = "TrainingCatalogue",
+                EntityType = "Trainer",
+                UserId = u.UserId,
+                UserName = u.UserName,
+                Email = u.Email,
+                LocationId = u.LocationId,
+                LocationName = u.LocationName,
+                DepartmentId = u.DepartmentId,
+                DepartmentName = u.DepartmentName,
+                RoleId = u.RoleId,
+                RoleName = u.RoleName,
+                TenantId = tenantId,
+                PlantLocationId = plantLocationId,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = userId
+            }).ToList();
+            await _repository.ReplaceEntityUsersAsync(entity.Id, "TrainingCatalogue", "Trainer", trainerUsers);
+        }
+
+        // Save verifier users to TrainingGroupUsers table
+        if (req.VerifierUsers != null && req.VerifierUsers.Any())
+        {
+            var verifierUsers = req.VerifierUsers.Select(u => new TrainingGroupUser
+            {
+                Id = Guid.NewGuid(),
+                EntityId = entity.Id,
+                EntityCode = "TrainingCatalogue",
+                EntityType = "TrainingVerifier",
+                UserId = u.UserId,
+                UserName = u.UserName,
+                Email = u.Email,
+                LocationId = u.LocationId,
+                LocationName = u.LocationName,
+                DepartmentId = u.DepartmentId,
+                DepartmentName = u.DepartmentName,
+                RoleId = u.RoleId,
+                RoleName = u.RoleName,
+                TenantId = tenantId,
+                PlantLocationId = plantLocationId,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = userId
+            }).ToList();
+            await _repository.ReplaceEntityUsersAsync(entity.Id, "TrainingCatalogue", "TrainingVerifier", verifierUsers);
+        }
+
         var dto = MapToDto(created);
+
+        // Load and map trainer/verifier users for response
+        var trainerUserEntities = await _repository.GetEntityUsersAsync(entity.Id, "TrainingCatalogue", "Trainer");
+        var verifierUserEntities = await _repository.GetEntityUsersAsync(entity.Id, "TrainingCatalogue", "TrainingVerifier");
+        dto.TrainerUsers = trainerUserEntities.Select(MapUserToDto).ToList();
+        dto.VerifierUsers = verifierUserEntities.Select(MapUserToDto).ToList();
 
         return ValueDataResponse<TrainingCatalogueDto>.Success(dto, "Training catalogue created successfully");
     }
@@ -256,6 +323,27 @@ public class CreateTrainingCatalogueCommandHandler : ICommandHandler<CreateTrain
                 MandatoryOption = m.MandatoryOption,
                 DisplayOrder = m.DisplayOrder
             }).ToList()
+        };
+    }
+
+    private static TrainingGroupUserDto MapUserToDto(TrainingGroupUser u)
+    {
+        return new TrainingGroupUserDto
+        {
+            Id = u.Id,
+            TrainingGroupId = u.TrainingGroupId,
+            EntityId = u.EntityId,
+            EntityCode = u.EntityCode,
+            EntityType = u.EntityType,
+            UserId = u.UserId,
+            UserName = u.UserName,
+            Email = u.Email,
+            LocationId = u.LocationId,
+            LocationName = u.LocationName,
+            DepartmentId = u.DepartmentId,
+            DepartmentName = u.DepartmentName,
+            RoleId = u.RoleId,
+            RoleName = u.RoleName
         };
     }
 }

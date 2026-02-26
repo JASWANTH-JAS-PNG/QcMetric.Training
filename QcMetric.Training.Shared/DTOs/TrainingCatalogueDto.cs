@@ -86,6 +86,10 @@ public class TrainingCatalogueDto
     public DateTime? UpdatedAt { get; set; }
     public string? UpdatedBy { get; set; }
 
+    // Trainer & Verifier Users (from TrainingGroupUsers table)
+    public List<TrainingGroupUserDto>? TrainerUsers { get; set; }
+    public List<TrainingGroupUserDto>? VerifierUsers { get; set; }
+
     // Child collections (loaded on detail view)
     public List<TrainingCataloguePrerequisiteDto>? Prerequisites { get; set; }
     public List<TrainingCatalogueMaterialDto>? Materials { get; set; }

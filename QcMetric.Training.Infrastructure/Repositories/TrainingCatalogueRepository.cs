@@ -110,6 +110,13 @@ public class TrainingCatalogueRepository : ITrainingCatalogueRepository
             .FirstOrDefaultAsync(x => x.Code == code && x.TenantId == tenantIdStr && !x.IsDeleted);
     }
 
+    public async Task<TrainingCatalogue?> GetByTitleAsync(string title, Guid tenantId)
+    {
+        var tenantIdStr = tenantId.ToString();
+        return await _context.TrainingCatalogues
+            .FirstOrDefaultAsync(x => x.Title.ToLower() == title.ToLower() && x.TenantId == tenantIdStr && !x.IsDeleted);
+    }
+
     public async Task<string> GenerateNextCodeAsync(Guid tenantId)
     {
         var tenantIdStr = tenantId.ToString();
@@ -319,5 +326,55 @@ public class TrainingCatalogueRepository : ITrainingCatalogueRepository
         }
 
         return query;
+    }
+
+    public async Task ReplaceEntityUsersAsync(Guid entityId, string entityCode, string entityType, List<TrainingGroupUser> newUsers)
+    {
+        // Remove existing users for this entity + entityType
+        var existing = await _context.TrainingGroupUsers
+            .Where(x => x.EntityId == entityId && x.EntityCode == entityCode && x.EntityType == entityType)
+            .ToListAsync();
+
+        if (existing.Any())
+        {
+            _context.TrainingGroupUsers.RemoveRange(existing);
+        }
+
+        // Add new users
+        if (newUsers.Any())
+        {
+            await _context.TrainingGroupUsers.AddRangeAsync(newUsers);
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<TrainingGroupUser>> GetEntityUsersAsync(Guid entityId, string entityCode, string? entityType = null)
+    {
+        var query = _context.TrainingGroupUsers
+            .Where(x => x.EntityId == entityId && x.EntityCode == entityCode);
+
+        if (!string.IsNullOrEmpty(entityType))
+        {
+            query = query.Where(x => x.EntityType == entityType);
+        }
+
+        return await query.ToListAsync();
+    }
+
+    public async Task<List<TrainingGroupUser>> GetEntityUsersForMultipleEntitiesAsync(IEnumerable<Guid> entityIds, string entityCode, string? entityType = null)
+    {
+        var idList = entityIds.ToList();
+        if (!idList.Any()) return new List<TrainingGroupUser>();
+
+        var query = _context.TrainingGroupUsers
+            .Where(x => idList.Contains(x.EntityId) && x.EntityCode == entityCode);
+
+        if (!string.IsNullOrEmpty(entityType))
+        {
+            query = query.Where(x => x.EntityType == entityType);
+        }
+
+        return await query.ToListAsync();
     }
 }
