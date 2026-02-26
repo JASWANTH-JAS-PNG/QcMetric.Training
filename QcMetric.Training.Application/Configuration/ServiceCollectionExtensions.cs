@@ -19,6 +19,7 @@ using QcMetric.Training.Application.Features.TrainingCatalogue.Queries;
 using QcMetric.Training.Shared.DTOs;
 using QcMetric.Training.Shared.Common;
 using QcMetric.Training.Shared.Response;
+using QcMetric.Platform.Abstractions.Handlers;
 
 namespace QcMetric.Training.Application.Configuration;
 
@@ -117,6 +118,20 @@ public static class ServiceCollectionExtensions
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllTrainingCataloguesQuery, PaginatedListResponse<TrainingCatalogueDto>>, GetAllTrainingCataloguesQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingCatalogueByIdQuery, ValueDataResponse<TrainingCatalogueDto>>, GetTrainingCatalogueByIdQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingCatalogueStatsQuery, ValueDataResponse<TrainingCatalogueStatsDto>>, GetTrainingCatalogueStatsQueryHandler>();
+
+        // Register Classroom Command Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<Features.Classroom.Commands.CreateClassroomCommand, Guid>, QcMetric.Training.Application.Features.Classroom.Handlers.CreateClassroomCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Classroom.Commands.UpdateClassroomCommand, bool>, QcMetric.Training.Application.Features.Classroom.Handlers.UpdateClassroomCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Classroom.Commands.SoftDeleteClassroomCommand, bool>, QcMetric.Training.Application.Features.Classroom.Handlers.SoftDeleteClassroomCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Classroom.Commands.ScheduleClassroomCommand, bool>, QcMetric.Training.Application.Features.Classroom.Handlers.ScheduleClassroomCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<QcMetric.Training.Application.Features.Classroom.Commands.CancelClassroomCommand, bool>, QcMetric.Training.Application.Features.Classroom.Handlers.CancelClassroomCommandHandler>();
+
+        // Register Classroom Query Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Classroom.Queries.GetClassroomByIdQuery, ClassroomDto?>, QcMetric.Training.Application.Features.Classroom.Handlers.GetClassroomByIdQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Classroom.Queries.GetAllClassroomsQuery, List<ClassroomListDto>>, QcMetric.Training.Application.Features.Classroom.Handlers.GetAllClassroomsQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Classroom.Queries.GetPaginatedClassroomsQuery, (List<ClassroomListDto> Items, int TotalCount)>, QcMetric.Training.Application.Features.Classroom.Handlers.GetPaginatedClassroomsQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Classroom.Queries.GetClassroomSummaryQuery, ClassroomSummaryDto>, QcMetric.Training.Application.Features.Classroom.Handlers.GetClassroomSummaryQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Classroom.Queries.GetSessionParticipantsQuery, List<ClassroomParticipantDto>>, QcMetric.Training.Application.Features.Classroom.Handlers.GetSessionParticipantsQueryHandler>();
 
         // Register AutoMapper (if needed)
         // services.AddAutoMapper(typeof(ServiceCollectionExtensions).Assembly);

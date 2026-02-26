@@ -1,0 +1,61 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace QcMetric.Training.Shared.DTOs.Requests;
+
+/// <summary>
+/// Request to create a classroom session
+/// </summary>
+public class CreateSessionRequest
+{
+    [Required(ErrorMessage = "Session name is required")]
+    [MaxLength(100, ErrorMessage = "Session name cannot exceed 100 characters")]
+    public string SessionName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Session number is required")]
+    [Range(1, int.MaxValue, ErrorMessage = "Session number must be greater than 0")]
+    public int SessionNumber { get; set; }
+
+    [Required(ErrorMessage = "Platform type is required")]
+    [RegularExpression("^(Virtual|Physical)$", ErrorMessage = "Platform type must be 'Virtual' or 'Physical'")]
+    public string PlatformType { get; set; } = string.Empty;
+
+    [MaxLength(500, ErrorMessage = "Virtual link cannot exceed 500 characters")]
+    public string? VirtualLink { get; set; }
+
+    /// <summary>
+    /// Meeting Platform ID (required if PlatformType is Physical)
+    /// </summary>
+    public Guid? MeetingPlatformId { get; set; }
+
+    /// <summary>
+    /// Room ID (required if PlatformType is Physical)
+    /// </summary>
+    public Guid? RoomId { get; set; }
+
+    [MaxLength(500, ErrorMessage = "Location cannot exceed 500 characters")]
+    public string? Location { get; set; }
+
+    [Required(ErrorMessage = "Start date and time is required")]
+    public DateTime StartDateTime { get; set; }
+
+    [Required(ErrorMessage = "Duration is required")]
+    [Range(1, int.MaxValue, ErrorMessage = "Duration must be greater than 0")]
+    public int Duration { get; set; }
+
+    [Required(ErrorMessage = "Duration unit is required")]
+    [RegularExpression("^(Minutes|Hours|Days)$", ErrorMessage = "Duration unit must be 'Minutes', 'Hours', or 'Days'")]
+    public string DurationUnit { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Max participants is required")]
+    [Range(1, 10000, ErrorMessage = "Max participants must be between 1 and 10000")]
+    public int? MaxParticipants { get; set; }
+
+    [Required(ErrorMessage = "Assigned trainer is required")]
+    [MaxLength(100, ErrorMessage = "Trainer ID cannot exceed 100 characters")]
+    public string AssignedTrainerId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Optional: Participants to assign to this session during creation
+    /// </summary>
+    public List<ParticipantRequest> Participants { get; set; } = new();
+}

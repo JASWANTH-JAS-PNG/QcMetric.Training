@@ -43,6 +43,14 @@ public class ApplicationDbContext : DbContext
     public DbSet<Curriculum> Curriculums => Set<Curriculum>();
     public DbSet<CurriculumTraining> CurriculumTrainings => Set<CurriculumTraining>();
 
+    // Classroom DbSets
+    public DbSet<Classroom> Classrooms => Set<Classroom>();
+    public DbSet<ClassroomSession> ClassroomSessions => Set<ClassroomSession>();
+    public DbSet<ClassroomTrainer> ClassroomTrainers => Set<ClassroomTrainer>();
+    public DbSet<ClassroomSessionParticipant> ClassroomSessionParticipants => Set<ClassroomSessionParticipant>();
+    public DbSet<ClassroomAttendance> ClassroomAttendances => Set<ClassroomAttendance>();
+  
+
     // === READ-ONLY ENTITIES FROM TENANTDB (Managed by AuthService) ===
     /// <summary>
     /// Read-only access to TenantUsers table for getting user profile information.
