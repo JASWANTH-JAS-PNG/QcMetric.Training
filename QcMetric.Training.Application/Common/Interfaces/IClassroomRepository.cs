@@ -24,5 +24,7 @@ public interface IClassroomRepository
     Task<List<ClassroomSessionDto>> GetSessionsByClassroomIdAsync(Guid classroomId, CancellationToken cancellationToken = default);
     Task<List<ClassroomTrainerDto>> GetTrainersByClassroomIdAsync(Guid classroomId, CancellationToken cancellationToken = default);
     Task<List<ClassroomParticipantDto>> GetSessionParticipantsAsync(Guid classroomId, Guid sessionId, CancellationToken cancellationToken = default);
+    Task<ClassroomSession?> GetSessionByIdAsync(Guid sessionId, CancellationToken cancellationToken = default);
+    Task<ClassroomSessionParticipant?> GetParticipantByIdAsync(Guid participantId, CancellationToken cancellationToken = default);
     Task<bool> IsTrainingUsedInClassroom(Guid trainingId, CancellationToken cancellationToken = default);
 }

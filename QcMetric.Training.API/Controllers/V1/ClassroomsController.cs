@@ -178,6 +178,164 @@ public class ClassroomsController : ControllerBase
     }
 
     /// <summary>
+    /// Mark attendance for session participants
+    /// </summary>
+    /// <param name="classroomId">Classroom ID</param>
+    /// <param name="sessionId">Session ID</param>
+    /// <param name="request">Attendance records to mark</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>List of attendance records created</returns>
+    [HttpPost("{classroomId}/sessions/{sessionId}/attendance")]
+    [ProducesResponseType(typeof(ListDataResponse<ClassroomAttendanceDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ListDataResponse<ClassroomAttendanceDto>), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ListDataResponse<ClassroomAttendanceDto>>> MarkAttendance(
+        Guid classroomId,
+        Guid sessionId,
+        [FromBody] MarkAttendanceRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            var validationErrors = new List<ValidationItem>();
+            foreach (var kvp in ModelState)
+            {
+                if (kvp.Value?.Errors != null)
+                {
+                    foreach (var error in kvp.Value.Errors)
+                    {
+                        var errorMessage = string.IsNullOrEmpty(error.ErrorMessage)
+                            ? error.Exception?.Message ?? "Invalid value"
+                            : error.ErrorMessage;
+                        validationErrors.Add(new ValidationItem(kvp.Key, errorMessage));
+                    }
+                }
+            }
+
+            return BadRequest(ListDataResponse<ClassroomAttendanceDto>.Failure(
+                "Invalid attendance data. Please check the request body.",
+                validationErrors));
+        }
+
+        var command = new MarkAttendanceCommand
+        {
+            ClassroomId = classroomId,
+            SessionId = sessionId,
+            AttendanceRecords = request.AttendanceRecords
+        };
+
+        var result = await _commandDispatcher.DispatchAsync(command, cancellationToken);
+
+        return Ok(ListDataResponse<ClassroomAttendanceDto>.Success(
+            result,
+            $"Attendance marked successfully for {result.Count} participant(s)"));
+    }
+
+    /// <summary>
+    /// Reassign a participant from one session to another within the same classroom
+    /// </summary>
+    /// <param name="classroomId">ID of the classroom</param>
+    /// <param name="participantId">ID of the participant to reassign</param>
+    /// <param name="request">Reassignment request with session details and reason</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>Success status</returns>
+    [HttpPost("{classroomId}/participants/{participantId}/reassign")]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ValueDataResponse<bool>>> ReassignParticipant(
+        Guid classroomId,
+        Guid participantId,
+        [FromBody] ReassignParticipantRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            var validationErrors = new List<ValidationItem>();
+            foreach (var kvp in ModelState)
+            {
+                if (kvp.Value?.Errors != null)
+                {
+                    foreach (var error in kvp.Value.Errors)
+                    {
+                        var errorMessage = string.IsNullOrEmpty(error.ErrorMessage)
+                            ? error.Exception?.Message ?? "Invalid value"
+                            : error.ErrorMessage;
+                        validationErrors.Add(new ValidationItem(kvp.Key, errorMessage));
+                    }
+                }
+            }
+
+            return BadRequest(ValueDataResponse<bool>.Failure(
+                "Invalid reassignment request. Please check the request body.",
+                validationErrors));
+        }
+
+        try
+        {
+            var command = new ReassignParticipantCommand
+            {
+                ClassroomId = classroomId,
+                ParticipantId = participantId,
+                CurrentSessionId = request.CurrentSessionId,
+                NewSessionId = request.NewSessionId,
+                Reason = request.Reason
+            };
+
+            var result = await _commandDispatcher.DispatchAsync(command, cancellationToken);
+
+            return Ok(ValueDataResponse<bool>.Success(
+                result,
+                "Participant reassigned successfully"));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ValueDataResponse<bool>.Failure(ex.Message));
+        }
+    }
+
+    /// <summary>
+    /// Soft delete (remove) a participant from a session
+    /// </summary>
+    /// <param name="classroomId">ID of the classroom</param>
+    /// <param name="sessionId">ID of the session</param>
+    /// <param name="participantId">ID of the participant to delete</param>
+    /// <param name="reason">Optional reason for deletion</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>Success status</returns>
+    [HttpDelete("{classroomId}/sessions/{sessionId}/participants/{participantId}")]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ValueDataResponse<bool>>> DeleteSessionParticipant(
+        Guid classroomId,
+        Guid sessionId,
+        Guid participantId,
+        [FromQuery] string? reason = null,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var command = new DeleteSessionParticipantCommand
+            {
+                ClassroomId = classroomId,
+                SessionId = sessionId,
+                ParticipantId = participantId,
+                Reason = reason
+            };
+
+            var result = await _commandDispatcher.DispatchAsync(command, cancellationToken);
+
+            return Ok(ValueDataResponse<bool>.Success(
+                result,
+                "Participant successfully removed from session"));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ValueDataResponse<bool>.Failure(ex.Message));
+        }
+    }
+
+    /// <summary>
     /// Create a new classroom with sessions
     /// </summary>
     /// <param name="request">Classroom creation request with trainers and sessions</param>

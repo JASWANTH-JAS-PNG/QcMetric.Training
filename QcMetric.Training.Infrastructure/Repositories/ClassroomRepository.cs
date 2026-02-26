@@ -79,6 +79,19 @@ public class ClassroomRepository : IClassroomRepository
         return await _context.Classrooms.AnyAsync(c => c.Id == id, cancellationToken);
     }
 
+    public async Task<ClassroomSession?> GetSessionByIdAsync(Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Set<ClassroomSession>()
+            .Include(s => s.Participants)
+            .FirstOrDefaultAsync(s => s.Id == sessionId, cancellationToken);
+    }
+
+    public async Task<ClassroomSessionParticipant?> GetParticipantByIdAsync(Guid participantId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Set<ClassroomSessionParticipant>()
+            .FirstOrDefaultAsync(p => p.Id == participantId, cancellationToken);
+    }
+
     #endregion
 
     #region Read Operations (Dapper)
