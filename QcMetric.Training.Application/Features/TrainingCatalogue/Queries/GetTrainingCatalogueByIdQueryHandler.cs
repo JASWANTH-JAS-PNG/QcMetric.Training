@@ -1,6 +1,7 @@
 using QcMetric.Platform.Abstractions.Handlers;
 using QcMetric.Platform.Security.Context;
 using QcMetric.Training.Application.Common.Interfaces;
+using QcMetric.Training.Domain.Entities;
 using QcMetric.Training.Shared.DTOs;
 
 namespace QcMetric.Training.Application.Features.TrainingCatalogue.Queries;
@@ -114,6 +115,33 @@ public class GetTrainingCatalogueByIdQueryHandler : IQueryHandler<GetTrainingCat
             }).ToList()
         };
 
+        // Load trainer and verifier users from TrainingGroupUsers table
+        var trainerUsers = await _repository.GetEntityUsersAsync(entity.Id, "TrainingCatalogue", "Trainer");
+        var verifierUsers = await _repository.GetEntityUsersAsync(entity.Id, "TrainingCatalogue", "TrainingVerifier");
+        dto.TrainerUsers = trainerUsers.Select(MapUserToDto).ToList();
+        dto.VerifierUsers = verifierUsers.Select(MapUserToDto).ToList();
+
         return ValueDataResponse<TrainingCatalogueDto>.Success(dto, "Training catalogue retrieved successfully");
+    }
+
+    private static TrainingGroupUserDto MapUserToDto(TrainingGroupUser u)
+    {
+        return new TrainingGroupUserDto
+        {
+            Id = u.Id,
+            TrainingGroupId = u.TrainingGroupId,
+            EntityId = u.EntityId,
+            EntityCode = u.EntityCode,
+            EntityType = u.EntityType,
+            UserId = u.UserId,
+            UserName = u.UserName,
+            Email = u.Email,
+            LocationId = u.LocationId,
+            LocationName = u.LocationName,
+            DepartmentId = u.DepartmentId,
+            DepartmentName = u.DepartmentName,
+            RoleId = u.RoleId,
+            RoleName = u.RoleName
+        };
     }
 }

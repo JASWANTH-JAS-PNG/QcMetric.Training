@@ -1675,6 +1675,23 @@ namespace QcMetric.Training.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("EntityCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("TrainingGroup");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("Member");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -1702,7 +1719,7 @@ namespace QcMetric.Training.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("TrainingGroupId")
+                    b.Property<Guid?>("TrainingGroupId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -1724,6 +1741,12 @@ namespace QcMetric.Training.Infrastructure.Migrations
 
                     b.HasIndex("DepartmentId");
 
+                    b.HasIndex("EntityCode");
+
+                    b.HasIndex("EntityId");
+
+                    b.HasIndex("EntityType");
+
                     b.HasIndex("LocationId");
 
                     b.HasIndex("RoleId");
@@ -1732,7 +1755,7 @@ namespace QcMetric.Training.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("TrainingGroupId", "UserId")
+                    b.HasIndex("EntityId", "UserId", "EntityType")
                         .IsUnique();
 
                     b.ToTable("tr_TrainingGroupUsers");
@@ -1868,8 +1891,7 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.HasOne("QcMetric.Training.Domain.Entities.TrainingGroup", "TrainingGroup")
                         .WithMany("GroupUsers")
                         .HasForeignKey("TrainingGroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("TrainingGroup");
                 });

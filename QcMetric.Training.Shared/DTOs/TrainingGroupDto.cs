@@ -58,7 +58,10 @@ public class TrainingGroupDto
 public class TrainingGroupUserDto
 {
     public Guid Id { get; set; }
-    public Guid TrainingGroupId { get; set; }
+    public Guid? TrainingGroupId { get; set; }
+    public Guid EntityId { get; set; }
+    public string EntityCode { get; set; } = "TrainingGroup";
+    public string EntityType { get; set; } = "Member";
     public string UserId { get; set; } = string.Empty;
     public string? UserName { get; set; }
     public string? Email { get; set; }

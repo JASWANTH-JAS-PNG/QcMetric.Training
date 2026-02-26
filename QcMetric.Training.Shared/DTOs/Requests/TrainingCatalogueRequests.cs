@@ -52,10 +52,10 @@ public class CreateTrainingCatalogueRequest
 {
     // Basic Info
     [Required]
-    [StringLength(100)]
+    [StringLength(150)]
     public string Title { get; set; } = string.Empty;
 
-    [StringLength(50)]
+    [StringLength(15, MinimumLength = 3)]
     public string? Code { get; set; }
 
     [StringLength(20)]
@@ -66,10 +66,10 @@ public class CreateTrainingCatalogueRequest
     [StringLength(200)]
     public string? ExternalClientName { get; set; }
 
-    [StringLength(4000)]
+    [StringLength(1000)]
     public string? Description { get; set; }
 
-    [StringLength(2000)]
+    [StringLength(1000)]
     public string? Instructions { get; set; }
 
     // Classification
@@ -157,6 +157,10 @@ public class CreateTrainingCatalogueRequest
     [StringLength(30)]
     public string Status { get; set; } = "Draft";
 
+    // Trainer & Verifier Users (stored in TrainingGroupUsers table)
+    public List<GroupUserInput>? TrainerUsers { get; set; }
+    public List<GroupUserInput>? VerifierUsers { get; set; }
+
     // Child collections
     public List<TrainingPrerequisiteInput>? Prerequisites { get; set; }
     public List<TrainingMaterialInput>? Materials { get; set; }
@@ -171,10 +175,10 @@ public class UpdateTrainingCatalogueRequest
     public Guid Id { get; set; }
 
     [Required]
-    [StringLength(100)]
+    [StringLength(150)]
     public string Title { get; set; } = string.Empty;
 
-    [StringLength(50)]
+    [StringLength(15, MinimumLength = 3)]
     public string? Code { get; set; }
 
     [StringLength(20)]
@@ -185,10 +189,10 @@ public class UpdateTrainingCatalogueRequest
     [StringLength(200)]
     public string? ExternalClientName { get; set; }
 
-    [StringLength(4000)]
+    [StringLength(1000)]
     public string? Description { get; set; }
 
-    [StringLength(2000)]
+    [StringLength(1000)]
     public string? Instructions { get; set; }
 
     [StringLength(20)]
@@ -280,6 +284,10 @@ public class UpdateTrainingCatalogueRequest
     public string? Status { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    // Trainer & Verifier Users (stored in TrainingGroupUsers table)
+    public List<GroupUserInput>? TrainerUsers { get; set; }
+    public List<GroupUserInput>? VerifierUsers { get; set; }
 
     // Child collections (full replace)
     public List<TrainingPrerequisiteInput>? Prerequisites { get; set; }

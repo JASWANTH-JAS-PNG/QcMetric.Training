@@ -244,10 +244,18 @@ public class TrainingGroupRepository : ITrainingGroupRepository
 
     public async Task ReplaceGroupUsersAsync(Guid trainingGroupId, List<TrainingGroupUser> newUsers)
     {
-        // Remove existing group users
+        // Remove existing group users for this TrainingGroup entity
         var existing = await _context.TrainingGroupUsers
-            .Where(x => x.TrainingGroupId == trainingGroupId)
+            .Where(x => x.EntityId == trainingGroupId && x.EntityCode == "TrainingGroup")
             .ToListAsync();
+
+        // Fallback: also remove by legacy TrainingGroupId if EntityId not yet populated
+        if (!existing.Any())
+        {
+            existing = await _context.TrainingGroupUsers
+                .Where(x => x.TrainingGroupId == trainingGroupId)
+                .ToListAsync();
+        }
 
         if (existing.Any())
         {

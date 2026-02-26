@@ -1,6 +1,7 @@
 using QcMetric.Platform.Abstractions.Handlers;
 using QcMetric.Platform.Security.Context;
 using QcMetric.Training.Application.Common.Interfaces;
+using QcMetric.Training.Domain.Entities;
 using QcMetric.Training.Shared.DTOs;
 using QcMetric.Training.Shared.Response;
 
@@ -37,7 +38,26 @@ public class GetAllTrainingCataloguesQueryHandler : IQueryHandler<GetAllTraining
             request.DeliveryMode,
             request.IsActive);
 
-        var dtos = items.Select(MapToDto).ToList();
+        // Batch-load all trainer/verifier users for the fetched catalogue items
+        var catalogueIds = items.Select(i => i.Id).ToList();
+        var allEntityUsers = await _repository.GetEntityUsersForMultipleEntitiesAsync(catalogueIds, "TrainingCatalogue");
+        var usersByEntity = allEntityUsers.GroupBy(u => u.EntityId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var dtos = items.Select(e =>
+        {
+            var dto = MapToDto(e);
+            if (usersByEntity.TryGetValue(e.Id, out var entityUsers))
+            {
+                dto.TrainerUsers = entityUsers
+                    .Where(u => u.EntityType == "Trainer")
+                    .Select(MapUserToDto).ToList();
+                dto.VerifierUsers = entityUsers
+                    .Where(u => u.EntityType == "TrainingVerifier")
+                    .Select(MapUserToDto).ToList();
+            }
+            return dto;
+        }).ToList();
 
         return PaginatedListResponse<TrainingCatalogueDto>.Success(
             dtos,
@@ -45,6 +65,27 @@ public class GetAllTrainingCataloguesQueryHandler : IQueryHandler<GetAllTraining
             request.Pagination.PageSize,
             totalCount,
             "Training catalogues retrieved successfully");
+    }
+
+    private static TrainingGroupUserDto MapUserToDto(TrainingGroupUser u)
+    {
+        return new TrainingGroupUserDto
+        {
+            Id = u.Id,
+            TrainingGroupId = u.TrainingGroupId,
+            EntityId = u.EntityId,
+            EntityCode = u.EntityCode,
+            EntityType = u.EntityType,
+            UserId = u.UserId,
+            UserName = u.UserName,
+            Email = u.Email,
+            LocationId = u.LocationId,
+            LocationName = u.LocationName,
+            DepartmentId = u.DepartmentId,
+            DepartmentName = u.DepartmentName,
+            RoleId = u.RoleId,
+            RoleName = u.RoleName
+        };
     }
 
     private static TrainingCatalogueDto MapToDto(Domain.Entities.TrainingCatalogue e)

@@ -46,6 +46,14 @@ public class UpdateTrainingCatalogueCommandHandler : ICommandHandler<UpdateTrain
             entity.Code = req.Code;
         }
 
+        // Check for duplicate title if changed
+        if (!string.IsNullOrWhiteSpace(req.Title) && req.Title != entity.Title)
+        {
+            var existingByTitle = await _repository.GetByTitleAsync(req.Title, Guid.Parse(tenantId));
+            if (existingByTitle != null && existingByTitle.Id != request.Id)
+                return ValueDataResponse<TrainingCatalogueDto>.Failure($"Training title '{req.Title}' already exists");
+        }
+
         // Update fields
         entity.Title = req.Title;
         if (!string.IsNullOrEmpty(req.TrainingSpecification) && Enum.TryParse<TrainingSpecification>(req.TrainingSpecification.Replace("-", ""), true, out var parsedSpec))
@@ -145,9 +153,67 @@ public class UpdateTrainingCatalogueCommandHandler : ICommandHandler<UpdateTrain
 
         var updated = await _repository.UpdateAsync(entity);
 
+        // Replace trainer users
+        if (req.TrainerUsers != null)
+        {
+            var trainerUsers = req.TrainerUsers.Select(u => new TrainingGroupUser
+            {
+                Id = Guid.NewGuid(),
+                EntityId = entity.Id,
+                EntityCode = "TrainingCatalogue",
+                EntityType = "Trainer",
+                UserId = u.UserId,
+                UserName = u.UserName,
+                Email = u.Email,
+                LocationId = u.LocationId,
+                LocationName = u.LocationName,
+                DepartmentId = u.DepartmentId,
+                DepartmentName = u.DepartmentName,
+                RoleId = u.RoleId,
+                RoleName = u.RoleName,
+                TenantId = tenantId,
+                PlantLocationId = entity.PlantLocationId,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = userId
+            }).ToList();
+            await _repository.ReplaceEntityUsersAsync(entity.Id, "TrainingCatalogue", "Trainer", trainerUsers);
+        }
+
+        // Replace verifier users
+        if (req.VerifierUsers != null)
+        {
+            var verifierUsers = req.VerifierUsers.Select(u => new TrainingGroupUser
+            {
+                Id = Guid.NewGuid(),
+                EntityId = entity.Id,
+                EntityCode = "TrainingCatalogue",
+                EntityType = "TrainingVerifier",
+                UserId = u.UserId,
+                UserName = u.UserName,
+                Email = u.Email,
+                LocationId = u.LocationId,
+                LocationName = u.LocationName,
+                DepartmentId = u.DepartmentId,
+                DepartmentName = u.DepartmentName,
+                RoleId = u.RoleId,
+                RoleName = u.RoleName,
+                TenantId = tenantId,
+                PlantLocationId = entity.PlantLocationId,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = userId
+            }).ToList();
+            await _repository.ReplaceEntityUsersAsync(entity.Id, "TrainingCatalogue", "TrainingVerifier", verifierUsers);
+        }
+
         // Re-fetch with details for response
         var refreshed = await _repository.GetByIdWithDetailsAsync(updated.Id, Guid.Parse(tenantId));
         var dto = MapToDto(refreshed ?? updated);
+
+        // Load and map trainer/verifier users for response
+        var trainerUserEntities = await _repository.GetEntityUsersAsync(entity.Id, "TrainingCatalogue", "Trainer");
+        var verifierUserEntities = await _repository.GetEntityUsersAsync(entity.Id, "TrainingCatalogue", "TrainingVerifier");
+        dto.TrainerUsers = trainerUserEntities.Select(MapUserToDto).ToList();
+        dto.VerifierUsers = verifierUserEntities.Select(MapUserToDto).ToList();
 
         return ValueDataResponse<TrainingCatalogueDto>.Success(dto, "Training catalogue updated successfully");
     }
@@ -235,6 +301,27 @@ public class UpdateTrainingCatalogueCommandHandler : ICommandHandler<UpdateTrain
                 MandatoryOption = m.MandatoryOption,
                 DisplayOrder = m.DisplayOrder
             }).ToList()
+        };
+    }
+
+    private static TrainingGroupUserDto MapUserToDto(TrainingGroupUser u)
+    {
+        return new TrainingGroupUserDto
+        {
+            Id = u.Id,
+            TrainingGroupId = u.TrainingGroupId,
+            EntityId = u.EntityId,
+            EntityCode = u.EntityCode,
+            EntityType = u.EntityType,
+            UserId = u.UserId,
+            UserName = u.UserName,
+            Email = u.Email,
+            LocationId = u.LocationId,
+            LocationName = u.LocationName,
+            DepartmentId = u.DepartmentId,
+            DepartmentName = u.DepartmentName,
+            RoleId = u.RoleId,
+            RoleName = u.RoleName
         };
     }
 }
