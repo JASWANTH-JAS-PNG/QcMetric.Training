@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using QcMetric.Platform.Security.Context;
 using QcMetric.Training.Application.Common.Interfaces;
 using QcMetric.Training.Domain.Entities;
+using QcMetric.Training.Domain.Enums;
 using QcMetric.Training.Infrastructure.Data;
 using QcMetric.Training.Infrastructure.Helpers;
 using QcMetric.Training.Infrastructure.Services;
@@ -148,8 +149,10 @@ public class ClassroomRepository : IClassroomRepository
                 classroom.CapacityUtilization = (decimal)classroom.TotalAttendees / classroom.TotalCapacity * 100;
             }
 
-            // Set display values
-            classroom.StatusDisplay = classroom.Status;
+            // Set display values - resolve enum name
+            classroom.StatusDisplay = Enum.TryParse<ClassroomStatus>(classroom.Status, out var statusEnum)
+                ? statusEnum.ToString()
+                : classroom.Status;
 
             // Enrich classroom-level user names
             await _userNameEnricher.EnrichAsync(classroom, cfg => cfg
@@ -234,7 +237,9 @@ public class ClassroomRepository : IClassroomRepository
 
         foreach (var classroom in classrooms)
         {
-            classroom.StatusDisplay = classroom.Status;
+            classroom.StatusDisplay = Enum.TryParse<ClassroomStatus>(classroom.Status, out var statusEnum)
+                ? statusEnum.ToString()
+                : classroom.Status;
             if (classroom.TotalCapacity > 0)
             {
                 classroom.CapacityUtilization = (decimal)classroom.TotalAttendees / classroom.TotalCapacity * 100;
@@ -291,7 +296,9 @@ public class ClassroomRepository : IClassroomRepository
 
         foreach (var classroom in classrooms)
         {
-            classroom.StatusDisplay = classroom.Status;
+            classroom.StatusDisplay = Enum.TryParse<ClassroomStatus>(classroom.Status, out var statusEnum)
+                ? statusEnum.ToString()
+                : classroom.Status;
             if (classroom.TotalCapacity > 0)
             {
                 classroom.CapacityUtilization = (decimal)classroom.TotalAttendees / classroom.TotalCapacity * 100;
@@ -386,7 +393,9 @@ public class ClassroomRepository : IClassroomRepository
 
         foreach (var classroom in classrooms)
         {
-            classroom.StatusDisplay = classroom.Status;
+            classroom.StatusDisplay = Enum.TryParse<ClassroomStatus>(classroom.Status, out var statusEnum)
+                ? statusEnum.ToString()
+                : classroom.Status;
             if (classroom.TotalCapacity > 0)
             {
                 classroom.CapacityUtilization = (decimal)classroom.TotalAttendees / classroom.TotalCapacity * 100;
