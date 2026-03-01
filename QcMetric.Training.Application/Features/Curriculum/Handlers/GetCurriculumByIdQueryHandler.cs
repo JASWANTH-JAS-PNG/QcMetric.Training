@@ -42,10 +42,14 @@ public class GetCurriculumByIdQueryHandler : IQueryHandler<GetCurriculumByIdQuer
                     CurriculumTrainingId = ct.Id,
                     TrainingId = ct.TrainingId,
                     Name = ct.Training.Title,
+                    Code = ct.Training.Code,
                     SequenceNumber = ct.SequenceNumber,
                     TrainingType = ct.TrainingType,
+                    DeliveryMode = ct.Training.DeliveryMode,
                     WaitingPeriodValue = ct.WaitingPeriodValue,
-                    WaitingPeriodUnit = ct.WaitingPeriodUnit
+                    WaitingPeriodUnit = ct.WaitingPeriodUnit,
+                    TraingingDurationValue = ct.Training.DurationValue,
+                    TrainingDurationUnit = ct.Training.DurationUnit,
                 }).ToList()
         };
     }

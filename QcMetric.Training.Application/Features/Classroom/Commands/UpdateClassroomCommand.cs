@@ -9,7 +9,13 @@ namespace QcMetric.Training.Application.Features.Classroom.Commands;
 public class UpdateClassroomCommand : ICommand<bool>
 {
     public Guid Id { get; set; }
+    public string? TrainingTitle { get; set; }
+    public string? TrainingCode { get; set; }
+    public string? Description { get; set; }
     public string? Notes { get; set; }
+    public string? Department { get; set; }
+    public string? Category { get; set; }
+    public string? DeliveryMode { get; set; }
     public List<TrainerRequest>? Trainers { get; set; }
     public List<UpdateSessionRequest>? Sessions { get; set; }
 

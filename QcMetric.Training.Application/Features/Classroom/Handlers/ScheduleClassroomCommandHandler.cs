@@ -13,16 +13,16 @@ namespace QcMetric.Training.Application.Features.Classroom.Handlers;
 public class ScheduleClassroomCommandHandler : ICommandHandler<ScheduleClassroomCommand, bool>
 {
     private readonly IClassroomRepository _classroomRepository;
-    private readonly ITenantContext _tenantContext;
+    private readonly ITenantContextAccessor _tenantAccessor;
     private readonly ILogger<ScheduleClassroomCommandHandler> _logger;
 
     public ScheduleClassroomCommandHandler(
         IClassroomRepository classroomRepository,
-        ITenantContext tenantContext,
+        ITenantContextAccessor tenantAccessor,
         ILogger<ScheduleClassroomCommandHandler> logger)
     {
         _classroomRepository = classroomRepository;
-        _tenantContext = tenantContext;
+        _tenantAccessor = tenantAccessor;
         _logger = logger;
     }
 
@@ -38,7 +38,7 @@ public class ScheduleClassroomCommandHandler : ICommandHandler<ScheduleClassroom
         }
 
         // Validate classroom can be scheduled
-        if (classroom.Status != "Draft")
+        if (classroom.Status != ClassroomStatus.Draft)
         {
             _logger.LogWarning("Classroom {ClassroomId} cannot be scheduled. Current status: {Status}", 
                 command.ClassroomId, classroom.Status);
@@ -58,11 +58,13 @@ public class ScheduleClassroomCommandHandler : ICommandHandler<ScheduleClassroom
         }
 
         // Update status
-        classroom.Status = "Scheduled";
+        var userId = _tenantAccessor.TenantContext?.UserId ?? "System";
+
+        classroom.Status = ClassroomStatus.Scheduled;
         classroom.StatusChangedAt = DateTime.UtcNow;
-        classroom.StatusChangedBy = _tenantContext.UserId ?? "System";
+        classroom.StatusChangedBy = userId;
         classroom.UpdatedAt = DateTime.UtcNow;
-        classroom.UpdatedBy = _tenantContext.UserId ?? "System";
+        classroom.UpdatedBy = userId;
 
         await _classroomRepository.UpdateAsync(classroom, cancellationToken);
 

@@ -14,6 +14,8 @@ public class GetPaginatedClassroomsQuery : IQuery<(List<ClassroomListDto> Items,
     public string? Status { get; set; }
     public string? Category { get; set; }
     public string? Department { get; set; }
+    public string? SortBy { get; set; }
+    public string? SortDirection { get; set; }
 
     // IQuery required properties
     public Guid QueryId { get; } = Guid.NewGuid();

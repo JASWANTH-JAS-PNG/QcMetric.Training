@@ -20,7 +20,7 @@ public class ClassroomAttendance : BaseEntity<Guid>
     /// <summary>
     /// User ID
     /// </summary>
-    public string UserId { get; set; } = string.Empty;
+    public Guid? UserId { get; set; }
 
     /// <summary>
     /// Employee ID
@@ -55,7 +55,7 @@ public class ClassroomAttendance : BaseEntity<Guid>
     /// <summary>
     /// Who marked the attendance
     /// </summary>
-    public string AttendanceMarkedBy { get; set; } = string.Empty;
+    public Guid? AttendanceMarkedBy { get; set; }
 
     /// <summary>
     /// Last modification timestamp (if attendance was updated)
@@ -65,7 +65,7 @@ public class ClassroomAttendance : BaseEntity<Guid>
     /// <summary>
     /// Who last modified the attendance
     /// </summary>
-    public string? LastModifiedBy { get; set; }
+    public Guid? LastModifiedBy { get; set; }
 
     // Navigation Properties
 

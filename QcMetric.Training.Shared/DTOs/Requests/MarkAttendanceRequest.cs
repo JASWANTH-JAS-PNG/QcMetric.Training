@@ -24,7 +24,7 @@ public class AttendanceRecordRequest
     public Guid ParticipantId { get; set; }
 
     [Required(ErrorMessage = "User ID is required")]
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
 
     [Required(ErrorMessage = "Attendance status is required")]
     [RegularExpression("^(NotMarked|Present|Absent|Excused|Late)$", ErrorMessage = "Attendance status must be one of: NotMarked, Present, Absent, Excused, Late")]

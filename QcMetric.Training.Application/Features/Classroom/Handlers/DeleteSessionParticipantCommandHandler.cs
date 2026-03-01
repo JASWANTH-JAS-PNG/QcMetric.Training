@@ -12,16 +12,16 @@ namespace QcMetric.Training.Application.Features.Classroom.Handlers;
 public class DeleteSessionParticipantCommandHandler : ICommandHandler<DeleteSessionParticipantCommand, bool>
 {
     private readonly IClassroomRepository _classroomRepository;
-    private readonly ITenantContext _tenantContext;
+    private readonly ITenantContextAccessor _tenantAccessor;
     private readonly ILogger<DeleteSessionParticipantCommandHandler> _logger;
 
     public DeleteSessionParticipantCommandHandler(
         IClassroomRepository classroomRepository,
-        ITenantContext tenantContext,
+        ITenantContextAccessor tenantAccessor,
         ILogger<DeleteSessionParticipantCommandHandler> logger)
     {
         _classroomRepository = classroomRepository;
-        _tenantContext = tenantContext;
+        _tenantAccessor = tenantAccessor;
         _logger = logger;
     }
 
@@ -83,11 +83,13 @@ public class DeleteSessionParticipantCommandHandler : ICommandHandler<DeleteSess
         }
 
         // Perform soft delete
+        var userId = _tenantAccessor.TenantContext?.UserId ?? "System";
+
         participant.IsDeleted = true;
         participant.DeletedAt = DateTime.UtcNow;
-        participant.DeletedBy = _tenantContext.UserId ?? "System";
+        participant.DeletedBy = userId;
         participant.UpdatedAt = DateTime.UtcNow;
-        participant.UpdatedBy = _tenantContext.UserId ?? "System";
+        participant.UpdatedBy = userId;
 
         // Update session participant count
         if (session.CurrentParticipants > 0)
@@ -100,7 +102,7 @@ public class DeleteSessionParticipantCommandHandler : ICommandHandler<DeleteSess
         if (classroom != null)
         {
             classroom.UpdatedAt = DateTime.UtcNow;
-            classroom.UpdatedBy = _tenantContext.UserId ?? "System";
+            classroom.UpdatedBy = userId;
             await _classroomRepository.UpdateAsync(classroom, cancellationToken);
         }
 

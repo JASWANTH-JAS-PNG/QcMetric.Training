@@ -15,16 +15,16 @@ namespace QcMetric.Training.Application.Features.Classroom.Handlers;
 public class MarkAttendanceCommandHandler : ICommandHandler<MarkAttendanceCommand, List<ClassroomAttendanceDto>>
 {
     private readonly IClassroomRepository _classroomRepository;
-    private readonly ITenantContext _tenantContext;
+    private readonly ITenantContextAccessor _tenantAccessor;
     private readonly ILogger<MarkAttendanceCommandHandler> _logger;
 
     public MarkAttendanceCommandHandler(
         IClassroomRepository classroomRepository,
-        ITenantContext tenantContext,
+        ITenantContextAccessor tenantAccessor,
         ILogger<MarkAttendanceCommandHandler> logger)
     {
         _classroomRepository = classroomRepository;
-        _tenantContext = tenantContext;
+        _tenantAccessor = tenantAccessor;
         _logger = logger;
     }
 
@@ -63,15 +63,14 @@ public class MarkAttendanceCommandHandler : ICommandHandler<MarkAttendanceComman
                 UserId = record.UserId,
                 EmployeeId = string.Empty, // Will be populated from participant lookup if needed
                 FullName = string.Empty,   // Will be populated from participant lookup if needed
-                Department = string.Empty,  // Will be populated from participant lookup if needed
                 AttendanceStatus = record.AttendanceStatus,
                 Notes = record.Notes,
                 AttendanceMarkedAt = DateTime.UtcNow,
-                AttendanceMarkedBy = _tenantContext.UserId ?? "System",
-                TenantId = _tenantContext.TenantId ?? throw new InvalidOperationException("TenantId is required"),
-                PlantLocationId = _tenantContext.PlantLocationId ?? string.Empty,
+                AttendanceMarkedBy = Guid.TryParse(_tenantAccessor.TenantContext?.UserId, out var attendanceMarkedByGuid) ? attendanceMarkedByGuid : (Guid?)null,
+                TenantId = _tenantAccessor.TenantContext?.TenantId ?? throw new InvalidOperationException("TenantId is required"),
+                PlantLocationId = _tenantAccessor.TenantContext?.PlantLocationId ?? string.Empty,
                 CreatedAt = DateTime.UtcNow,
-                CreatedBy = _tenantContext.UserId ?? "System"
+                CreatedBy = _tenantAccessor.TenantContext?.UserId ?? "System"
             };
 
             attendanceRecords.Add(attendance);
@@ -101,7 +100,6 @@ public class MarkAttendanceCommandHandler : ICommandHandler<MarkAttendanceComman
             UserId = a.UserId,
             EmployeeId = a.EmployeeId,
             FullName = a.FullName,
-            Department = a.Department,
             AttendanceStatus = a.AttendanceStatus,
             Notes = a.Notes,
             AttendanceMarkedAt = a.AttendanceMarkedAt,

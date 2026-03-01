@@ -10,7 +10,15 @@ namespace QcMetric.Training.Application.Features.Classroom.Commands;
 public class CreateClassroomCommand : ICommand<Guid>
 {
     public Guid TrainingId { get; set; }
+    /// <summary>Optional override for training title (falls back to catalogue if null)</summary>
+    public string? TrainingTitle { get; set; }
+    /// <summary>Optional override for training code (falls back to catalogue if null)</summary>
+    public string? TrainingCode { get; set; }
+    /// <summary>Optional override for description (falls back to catalogue if null)</summary>
+    public string? Description { get; set; }
     public string? Notes { get; set; }
+    public string? Category { get; set; }
+    public string? DeliveryMode { get; set; }
     public List<TrainerRequest> Trainers { get; set; } = new();
     public List<CreateSessionRequest> Sessions { get; set; } = new();
 

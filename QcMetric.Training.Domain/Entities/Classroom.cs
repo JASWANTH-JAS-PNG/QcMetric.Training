@@ -14,7 +14,12 @@ public class Classroom : BaseEntity<Guid>
     public Guid TrainingId { get; set; }
 
     /// <summary>
-    /// Training title (auto-populated from Training, read-only)
+    /// Auto-generated classroom code (e.g., CLS-2026-A1B2C3)
+    /// </summary>
+    public string ClassroomCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Training title (auto-populated from Training, overridable)
     /// </summary>
     public string TrainingTitle { get; set; } = string.Empty;
 
@@ -41,7 +46,7 @@ public class Classroom : BaseEntity<Guid>
     /// <summary>
     /// Current status of the classroom: Draft, Scheduled, InProgress, Completed, Cancelled
     /// </summary>
-    public string Status { get; set; } = string.Empty;
+    public ClassroomStatus Status { get; set; } = ClassroomStatus.Draft;
 
     /// <summary>
     /// Cached delivery mode (from TrainingCatalogue: Instructor-led, Self-Learning, OJT, Virtual, Blended)

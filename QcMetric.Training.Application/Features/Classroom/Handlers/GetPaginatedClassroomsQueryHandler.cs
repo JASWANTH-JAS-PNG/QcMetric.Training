@@ -26,8 +26,8 @@ public class GetPaginatedClassroomsQueryHandler : IQueryHandler<GetPaginatedClas
         GetPaginatedClassroomsQuery query,
         CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Getting paginated classrooms - Page: {PageIndex}, Size: {PageSize}, Search: {SearchTerm}",
-            query.PageIndex, query.PageSize, query.SearchTerm);
+        _logger.LogInformation("Getting paginated classrooms - Page: {PageIndex}, Size: {PageSize}, Search: {SearchTerm}, SortBy: {SortBy}, SortDirection: {SortDirection}",
+            query.PageIndex, query.PageSize, query.SearchTerm, query.SortBy, query.SortDirection);
 
         var result = await _classroomRepository.GetPaginatedAsync(
             query.PageIndex,
@@ -36,6 +36,8 @@ public class GetPaginatedClassroomsQueryHandler : IQueryHandler<GetPaginatedClas
             query.Status,
             query.Category,
             query.Department,
+            query.SortBy,
+            query.SortDirection,
             cancellationToken);
 
         _logger.LogInformation("Retrieved {Count} classrooms (Total: {TotalCount})", result.Items.Count, result.TotalCount);

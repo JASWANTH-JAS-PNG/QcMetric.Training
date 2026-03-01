@@ -16,7 +16,7 @@ public class ClassroomSessionParticipant : BaseEntity<Guid>
     /// <summary>
     /// Participant user ID (from TenantUsers)
     /// </summary>
-    public string UserId { get; set; } = string.Empty;
+    public Guid? UserId { get; set; }
 
     /// <summary>
     /// Employee ID
@@ -39,6 +39,16 @@ public class ClassroomSessionParticipant : BaseEntity<Guid>
     public string? Email { get; set; }
 
     /// <summary>
+    /// Phone number
+    /// </summary>
+    public string? PhoneNumber { get; set; }
+
+    /// <summary>
+    /// Job title
+    /// </summary>
+    public string? JobTitle { get; set; }
+
+    /// <summary>
     /// Attendance status  NotMarked Present, absent, excused,
     /// </summary>
     public string AttendanceStatus { get; set; } = string.Empty;
@@ -52,7 +62,7 @@ public class ClassroomSessionParticipant : BaseEntity<Guid>
     /// <summary>
     /// Who assigned the participant
     /// </summary>
-    public string AssignedBy { get; set; } = string.Empty;
+    public Guid? AssignedBy { get; set; }
 
     /// <summary>
     /// Previous session ID (if reassigned)
@@ -72,7 +82,7 @@ public class ClassroomSessionParticipant : BaseEntity<Guid>
     /// <summary>
     /// Who performed the reassignment
     /// </summary>
-    public string? ReassignedBy { get; set; }
+    public Guid? ReassignedBy { get; set; }
 
     /// <summary>
     /// Whether notification was sent

@@ -15,7 +15,7 @@ public class ClassroomTrainer : BaseEntity<Guid>
     /// <summary>
     /// Trainer user ID (from TenantUsers)
     /// </summary>
-    public string TrainerId { get; set; } = string.Empty;
+    public Guid? TrainerId { get; set; }
 
     /// <summary>
     /// Trainer full name (cached for performance)
@@ -26,6 +26,16 @@ public class ClassroomTrainer : BaseEntity<Guid>
     /// Trainer email (cached for notifications)
     /// </summary>
     public string? TrainerEmail { get; set; }
+
+    /// <summary>
+    /// Trainer department
+    /// </summary>
+    public string? Department { get; set; }
+
+    /// <summary>
+    /// Trainer phone number
+    /// </summary>
+    public string? PhoneNumber { get; set; }
 
     /// <summary>
     /// Whether this trainer is currently active for this classroom
@@ -40,7 +50,7 @@ public class ClassroomTrainer : BaseEntity<Guid>
     /// <summary>
     /// Who assigned the trainer
     /// </summary>
-    public string AssignedBy { get; set; } = string.Empty;
+    public string AssignedBy { get; set; }
 
     /// <summary>
     /// When the trainer was removed/replaced (if applicable)
@@ -50,7 +60,7 @@ public class ClassroomTrainer : BaseEntity<Guid>
     /// <summary>
     /// Who removed/replaced the trainer
     /// </summary>
-    public string? RemovedBy { get; set; }
+    public Guid? RemovedBy { get; set; }
 
     /// <summary>
     /// Reason for removal/replacement

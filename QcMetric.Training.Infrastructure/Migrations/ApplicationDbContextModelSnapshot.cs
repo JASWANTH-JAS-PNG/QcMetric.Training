@@ -212,6 +212,10 @@ namespace QcMetric.Training.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ClassroomCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -253,9 +257,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("StatusChangedAt")
                         .HasColumnType("datetime2");
@@ -312,9 +315,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<DateTime>("AttendanceMarkedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("AttendanceMarkedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("AttendanceMarkedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AttendanceStatus")
                         .IsRequired()
@@ -351,8 +353,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<DateTime?>("LastModifiedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("LastModifiedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
@@ -377,9 +379,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -396,9 +397,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("AssignedTrainerId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid>("AssignedTrainerId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AssignedTrainerName")
                         .IsRequired()
@@ -410,8 +410,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<DateTime?>("AttendanceFinalizedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("AttendanceFinalizedBy")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("AttendanceFinalizedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ClassroomId")
                         .HasColumnType("uniqueidentifier");
@@ -454,6 +454,9 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<Guid?>("MeetingPlatformId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("MeetingPlatformName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PlantLocationId")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -462,8 +465,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PreviousTrainerId")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("PreviousTrainerId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PreviousTrainerName")
                         .HasColumnType("nvarchar(max)");
@@ -497,8 +500,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<DateTime?>("TrainerChangedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("TrainerChangedBy")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("TrainerChangedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -529,9 +532,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<DateTime>("AssignedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("AssignedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("AssignedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AttendanceStatus")
                         .IsRequired()
@@ -568,11 +570,17 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<string>("JobTitle")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("NotificationSent")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("NotificationSentAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PlantLocationId")
                         .IsRequired()
@@ -584,8 +592,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<DateTime?>("ReassignedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("ReassignedBy")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("ReassignedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ReassignmentReason")
                         .HasColumnType("nvarchar(max)");
@@ -603,9 +611,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -643,11 +650,17 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<string>("DeletedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Department")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PlantLocationId")
                         .IsRequired()
@@ -659,8 +672,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<DateTime?>("RemovedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("RemovedBy")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("RemovedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("SessionsConducted")
                         .HasColumnType("int");
@@ -672,9 +685,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Property<string>("TrainerEmail")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TrainerId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("TrainerId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("TrainerName")
                         .IsRequired()

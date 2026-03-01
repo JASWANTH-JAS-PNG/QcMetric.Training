@@ -12,16 +12,16 @@ namespace QcMetric.Training.Application.Features.Classroom.Handlers;
 public class ReassignParticipantCommandHandler : ICommandHandler<ReassignParticipantCommand, bool>
 {
     private readonly IClassroomRepository _classroomRepository;
-    private readonly ITenantContext _tenantContext;
+    private readonly ITenantContextAccessor _tenantAccessor;
     private readonly ILogger<ReassignParticipantCommandHandler> _logger;
 
     public ReassignParticipantCommandHandler(
         IClassroomRepository classroomRepository,
-        ITenantContext tenantContext,
+        ITenantContextAccessor tenantAccessor,
         ILogger<ReassignParticipantCommandHandler> logger)
     {
         _classroomRepository = classroomRepository;
-        _tenantContext = tenantContext;
+        _tenantAccessor = tenantAccessor;
         _logger = logger;
     }
 
@@ -116,10 +116,10 @@ public class ReassignParticipantCommandHandler : ICommandHandler<ReassignPartici
         participant.SessionId = command.NewSessionId;
         participant.ReassignmentReason = command.Reason;
         participant.ReassignedAt = DateTime.UtcNow;
-        participant.ReassignedBy = _tenantContext.UserId ?? "System";
+        participant.ReassignedBy = Guid.TryParse(_tenantAccessor.TenantContext?.UserId, out var reassignedByGuid) ? reassignedByGuid : (Guid?)null;
         participant.AttendanceStatus = "NotMarked"; // Reset attendance status
         participant.UpdatedAt = DateTime.UtcNow;
-        participant.UpdatedBy = _tenantContext.UserId ?? "System";
+        participant.UpdatedBy = _tenantAccessor.TenantContext?.UserId ?? "System";
 
         // Update session participant counts
         if (currentSession.CurrentParticipants > 0)
@@ -133,7 +133,7 @@ public class ReassignParticipantCommandHandler : ICommandHandler<ReassignPartici
         if (classroom != null)
         {
             classroom.UpdatedAt = DateTime.UtcNow;
-            classroom.UpdatedBy = _tenantContext.UserId ?? "System";
+            classroom.UpdatedBy = _tenantAccessor.TenantContext?.UserId ?? "System";
             await _classroomRepository.UpdateAsync(classroom, cancellationToken);
         }
 

@@ -53,8 +53,22 @@ public class UpdateSessionRequest
     public int? MaxParticipants { get; set; }
 
     [Required(ErrorMessage = "Assigned trainer is required")]
-    [MaxLength(100, ErrorMessage = "Trainer ID cannot exceed 100 characters")]
-    public string AssignedTrainerId { get; set; } = string.Empty;
+    public Guid? AssignedTrainerId { get; set; }
+
+    /// <summary>Assigned trainer display name (optional - resolved from trainers list if omitted)</summary>
+    [MaxLength(200, ErrorMessage = "Trainer name cannot exceed 200 characters")]
+    public string? AssignedTrainerName { get; set; }
+
+    /// <summary>Physical room name for denormalized display (optional)</summary>
+    [MaxLength(200, ErrorMessage = "Room name cannot exceed 200 characters")]
+    public string? RoomName { get; set; }
+
+    /// <summary>Physical room capacity for denormalized display (optional)</summary>
+    public int? RoomCapacity { get; set; }
+
+    /// <summary>Meeting platform name for denormalized display (optional)</summary>
+    [MaxLength(200, ErrorMessage = "Meeting platform name cannot exceed 200 characters")]
+    public string? MeetingPlatformName { get; set; }
 
     /// <summary>
     /// Optional: Update participants for this session

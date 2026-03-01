@@ -6,6 +6,7 @@ namespace QcMetric.Training.Shared.DTOs;
 public class ClassroomListDto
 {
     public Guid Id { get; set; }
+    public string ClassroomCode { get; set; } = string.Empty;
     public string TrainingTitle { get; set; } = string.Empty;
     public string TrainingCode { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;

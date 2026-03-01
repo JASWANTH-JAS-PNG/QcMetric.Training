@@ -6,12 +6,20 @@ namespace QcMetric.Training.Shared.DTOs;
 public class ClassroomDto
 {
     public Guid Id { get; set; }
+    public string ClassroomCode { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
     public Guid TrainingId { get; set; }
     public string TrainingTitle { get; set; } = string.Empty;
     public string TrainingCode { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public string Category { get; set; } = string.Empty;
     public string Department { get; set; } = string.Empty;
+    public Guid? CategoryId { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
+    public string SubCategories { get; set; } = string.Empty; // Comma-separated
+    public string TrainingType { get; set; } = string.Empty; // Technical, Soft Skills, Compliance, Leadership, etc.
+    public string Version { get; set; } = string.Empty;
+    public int DurationValue { get; set; }
+    public string DurationUnit { get; set; } = string.Empty; // Hours, Days 
     public string Status { get; set; } = string.Empty;
     public string StatusDisplay { get; set; } = string.Empty;
     public DateTime? StatusChangedAt { get; set; }

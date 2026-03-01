@@ -27,4 +27,8 @@ public class TrainingWithSequenceDto
     public int? WaitingPeriodValue { get; set; }
     /// <summary>Unit: Hours, Days, Month, Year</summary>
     public string? WaitingPeriodUnit { get; set; }
+    public string Code { get; set; }
+    public string DeliveryMode { get; set; }
+    public int? TraingingDurationValue { get; set; }
+    public string? TrainingDurationUnit { get; set; }
 }

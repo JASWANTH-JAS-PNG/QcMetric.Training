@@ -152,18 +152,19 @@ public class CurriculumRepository : ICurriculumRepository
             CreatedBy = c.CreatedBy,
             UpdatedAt = c.UpdatedAt,
             UpdatedBy = c.UpdatedBy,
-            Trainings = c.CurriculumTrainings?
-                .OrderBy(ct => ct.SequenceNumber)
-                .Select(ct => new TrainingWithSequenceDto
-                {
-                    CurriculumTrainingId = ct.Id,
-                    TrainingId = ct.TrainingId,
-                    Name = ct.Training?.Title ?? string.Empty,
-                    SequenceNumber = ct.SequenceNumber,
-                    TrainingType = ct.TrainingType ?? string.Empty,
-                    WaitingPeriodValue = ct.WaitingPeriodValue,
-                    WaitingPeriodUnit = ct.WaitingPeriodUnit
-                }).ToList() ?? new List<TrainingWithSequenceDto>()
+            Trainings = new List<TrainingWithSequenceDto>()
+            // Trainings = c.CurriculumTrainings?
+            //     .OrderBy(ct => ct.SequenceNumber)
+            //     .Select(ct => new TrainingWithSequenceDto
+            //     {
+            //         CurriculumTrainingId = ct.Id,
+            //         TrainingId = ct.TrainingId,
+            //         Name = ct.Training?.Title ?? string.Empty,
+            //         SequenceNumber = ct.SequenceNumber,
+            //         TrainingType = ct.TrainingType ?? string.Empty,
+            //         WaitingPeriodValue = ct.WaitingPeriodValue,
+            //         WaitingPeriodUnit = ct.WaitingPeriodUnit
+            //     }).ToList() ?? new List<TrainingWithSequenceDto>()
         }).ToList();
 
         return (dtos, totalCount);

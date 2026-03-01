@@ -19,7 +19,7 @@ public interface IClassroomRepository
     Task<ClassroomDto?> GetByIdDtoAsync(Guid id, CancellationToken cancellationToken = default);
     Task<List<ClassroomListDto>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<List<ClassroomListDto>> SearchAsync(string? searchTerm, string? status, string? category, string? department, CancellationToken cancellationToken = default);
-    Task<(List<ClassroomListDto> Items, int TotalCount)> GetPaginatedAsync(int pageIndex, int pageSize, string? searchTerm, string? status, string? category, string? department, CancellationToken cancellationToken = default);
+    Task<(List<ClassroomListDto> Items, int TotalCount)> GetPaginatedAsync(int pageIndex, int pageSize, string? searchTerm, string? status, string? category, string? department, string? sortBy, string? sortDirection, CancellationToken cancellationToken = default);
     Task<ClassroomSummaryDto> GetSummaryAsync(CancellationToken cancellationToken = default);
     Task<List<ClassroomSessionDto>> GetSessionsByClassroomIdAsync(Guid classroomId, CancellationToken cancellationToken = default);
     Task<List<ClassroomTrainerDto>> GetTrainersByClassroomIdAsync(Guid classroomId, CancellationToken cancellationToken = default);

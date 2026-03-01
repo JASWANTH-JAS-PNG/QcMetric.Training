@@ -14,22 +14,34 @@ namespace QcMetric.Training.Application.Features.Classroom.Handlers;
 public class CreateClassroomCommandHandler : ICommandHandler<CreateClassroomCommand, Guid>
 {
     private readonly IClassroomRepository _classroomRepository;
-    private readonly ITenantContext _tenantContext;
+    private readonly ITrainingCatalogueRepository _trainingCatalogueRepository;
+    private readonly ITenantContextAccessor _tenantAccessor;
     private readonly ILogger<CreateClassroomCommandHandler> _logger;
 
     public CreateClassroomCommandHandler(
         IClassroomRepository classroomRepository,
-        ITenantContext tenantContext,
+        ITrainingCatalogueRepository trainingCatalogueRepository,
+        ITenantContextAccessor tenantAccessor,
         ILogger<CreateClassroomCommandHandler> logger)
     {
         _classroomRepository = classroomRepository;
-        _tenantContext = tenantContext;
+        _trainingCatalogueRepository = trainingCatalogueRepository;
+        _tenantAccessor = tenantAccessor;
         _logger = logger;
     }
 
     public async Task<Guid> HandleAsync(CreateClassroomCommand command, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Creating classroom for training {TrainingId}", command.TrainingId);
+
+        // Look up training catalogue to auto-populate training details
+        var userId = _tenantAccessor.TenantContext?.UserId ?? "System";
+        var tenantId = Guid.TryParse(_tenantAccessor.TenantContext?.TenantId, out var tid) ? tid : Guid.Empty;
+        var trainingCatalogue = await _trainingCatalogueRepository.GetByIdAsync(command.TrainingId, tenantId);
+        if (trainingCatalogue == null)
+        {
+            throw new InvalidOperationException($"Training catalogue with ID {command.TrainingId} not found.");
+        }
 
         // Validation 1: At least 1 session is required
         if (command.Sessions == null || command.Sessions.Count == 0)
@@ -39,7 +51,7 @@ public class CreateClassroomCommandHandler : ICommandHandler<CreateClassroomComm
 
         // Validation 2: Every session must have a trainer assigned
         var sessionsWithoutTrainer = command.Sessions
-            .Where(s => string.IsNullOrWhiteSpace(s.AssignedTrainerId))
+            .Where(s => s.AssignedTrainerId == Guid.Empty)
             .ToList();
 
         if (sessionsWithoutTrainer.Any())
@@ -57,11 +69,12 @@ public class CreateClassroomCommandHandler : ICommandHandler<CreateClassroomComm
             {
                 foreach (var participant in session.Participants)
                 {
-                    if (!allParticipants.ContainsKey(participant.UserId))
+                    var userIdKey = participant.UserId.ToString();
+                    if (!allParticipants.ContainsKey(userIdKey))
                     {
-                        allParticipants[participant.UserId] = new List<int>();
+                        allParticipants[userIdKey] = new List<int>();
                     }
-                    allParticipants[participant.UserId].Add(session.SessionNumber);
+                    allParticipants[userIdKey].Add(session.SessionNumber);
                 }
             }
         }
@@ -85,17 +98,23 @@ public class CreateClassroomCommandHandler : ICommandHandler<CreateClassroomComm
         {
             Id = Guid.NewGuid(),
             TrainingId = command.TrainingId,
-            Status = "Draft", // Initial status
+            ClassroomCode = $"CLS-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}",
+            TrainingTitle = !string.IsNullOrWhiteSpace(command.TrainingTitle) ? command.TrainingTitle : trainingCatalogue.Title,
+            TrainingCode = !string.IsNullOrWhiteSpace(command.TrainingCode) ? command.TrainingCode : trainingCatalogue.Code,
+            Description = !string.IsNullOrWhiteSpace(command.Description) ? command.Description : trainingCatalogue.Description ?? string.Empty,
+            Category = !string.IsNullOrWhiteSpace(command.Category) ? command.Category : trainingCatalogue.CategoryName ?? string.Empty,
+            DeliveryMode = !string.IsNullOrWhiteSpace(command.DeliveryMode) ? command.DeliveryMode : trainingCatalogue.DeliveryMode,
+            Status = ClassroomStatus.Draft, // Initial status
             StatusChangedAt = DateTime.UtcNow,
-            StatusChangedBy = _tenantContext.UserId ?? "System",
+            StatusChangedBy = userId,
             Notes = command.Notes,
             // Trainer denormalization
             TrainerIds = string.Join(",", command.Trainers.Select(t => t.TrainerId)),
             TrainerNames = string.Join(",", command.Trainers.Select(t => t.TrainerName)),
-            TenantId = _tenantContext.TenantId ?? throw new InvalidOperationException("TenantId is required"),
-            PlantLocationId = _tenantContext.PlantLocationId ?? string.Empty,
+            TenantId = _tenantAccessor.TenantContext?.TenantId ?? throw new InvalidOperationException("TenantId is required"),
+            PlantLocationId = _tenantAccessor.TenantContext?.PlantLocationId ?? string.Empty,
             CreatedAt = DateTime.UtcNow,
-            CreatedBy = _tenantContext.UserId ?? "System"
+            CreatedBy = userId
         };
 
         // Add trainers
@@ -108,9 +127,11 @@ public class CreateClassroomCommandHandler : ICommandHandler<CreateClassroomComm
                 TrainerId = trainerRequest.TrainerId,
                 TrainerName = trainerRequest.TrainerName,
                 TrainerEmail = trainerRequest.TrainerEmail,
+                Department = trainerRequest.Department,
+                PhoneNumber = trainerRequest.PhoneNumber,
                 IsActive = true,
                 AssignedAt = DateTime.UtcNow,
-                AssignedBy = _tenantContext.UserId ?? "System",
+                AssignedBy = userId,
                 TenantId = classroom.TenantId,
                 PlantLocationId = classroom.PlantLocationId,
                 CreatedAt = DateTime.UtcNow,
@@ -139,13 +160,18 @@ public class CreateClassroomCommandHandler : ICommandHandler<CreateClassroomComm
                 PlatformType = sessionRequest.PlatformType,
                 VirtualLink = sessionRequest.VirtualLink,
                 MeetingPlatformId = sessionRequest.MeetingPlatformId,
+                MeetingPlatformName = sessionRequest.MeetingPlatformName,
                 RoomId = sessionRequest.RoomId,
+                RoomName = sessionRequest.RoomName,
+                RoomCapacity = sessionRequest.RoomCapacity,
                 StartDateTime = sessionRequest.StartDateTime,
                 Duration = sessionRequest.Duration,
                 DurationUnit = sessionRequest.DurationUnit,
                 EndDateTime = endDateTime,
                 AssignedTrainerId = sessionRequest.AssignedTrainerId,
-                AssignedTrainerName = command.Trainers.FirstOrDefault(t => t.TrainerId == sessionRequest.AssignedTrainerId)?.TrainerName ?? string.Empty,
+                AssignedTrainerName = !string.IsNullOrWhiteSpace(sessionRequest.AssignedTrainerName)
+                    ? sessionRequest.AssignedTrainerName
+                    : command.Trainers.FirstOrDefault(t => t.TrainerId == sessionRequest.AssignedTrainerId)?.TrainerName ?? string.Empty,
                 MaxParticipants = sessionRequest.MaxParticipants ?? 0,
                 CurrentParticipants = 0,
                 TenantId = classroom.TenantId,
@@ -169,9 +195,11 @@ public class CreateClassroomCommandHandler : ICommandHandler<CreateClassroomComm
                         FullName = participantRequest.FullName,
                         Department = participantRequest.Department,
                         Email = participantRequest.Email,
+                        PhoneNumber = participantRequest.PhoneNumber,
+                        JobTitle = participantRequest.JobTitle,
                         AttendanceStatus = "NotMarked",
                         AssignedAt = DateTime.UtcNow,
-                        AssignedBy = _tenantContext.UserId ?? "System",
+                        AssignedBy = Guid.TryParse(_tenantAccessor.TenantContext?.UserId, out var createParticipantAssignedBy) ? createParticipantAssignedBy : (Guid?)null,
                         NotificationSent = false,
                         TenantId = classroom.TenantId,
                         PlantLocationId = classroom.PlantLocationId,

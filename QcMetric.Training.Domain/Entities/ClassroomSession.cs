@@ -34,6 +34,11 @@ public class ClassroomSession : BaseEntity<Guid>
     public Guid? MeetingPlatformId { get; set; }
 
     /// <summary>
+    /// Denormalized meeting platform name for display
+    /// </summary>
+    public string? MeetingPlatformName { get; set; }
+
+    /// <summary>
     /// Virtual meeting link (mandatory if PlatformType is Virtual)
     /// </summary>
     public string? VirtualLink { get; set; }
@@ -81,7 +86,7 @@ public class ClassroomSession : BaseEntity<Guid>
     /// <summary>
     /// Assigned trainer ID for this specific session
     /// </summary>
-    public required string AssignedTrainerId { get; set; }
+    public required Guid AssignedTrainerId { get; set; }
 
     /// <summary>
     /// Assigned trainer name (for display purposes)
@@ -91,7 +96,7 @@ public class ClassroomSession : BaseEntity<Guid>
     /// <summary>
     /// Previous trainer ID (if trainer was changed)
     /// </summary>
-    public string? PreviousTrainerId { get; set; }
+    public Guid? PreviousTrainerId { get; set; }
 
     /// <summary>
     /// Previous trainer name (if trainer was changed)
@@ -106,7 +111,7 @@ public class ClassroomSession : BaseEntity<Guid>
     /// <summary>
     /// Who changed the trainer
     /// </summary>
-    public string? TrainerChangedBy { get; set; }
+    public Guid? TrainerChangedBy { get; set; }
 
     /// <summary>
     /// Reason for trainer change
@@ -136,7 +141,7 @@ public class ClassroomSession : BaseEntity<Guid>
     /// <summary>
     /// Who finalized the attendance
     /// </summary>
-    public string? AttendanceFinalizedBy { get; set; }
+    public Guid? AttendanceFinalizedBy { get; set; }
 
     // Navigation Properties
 

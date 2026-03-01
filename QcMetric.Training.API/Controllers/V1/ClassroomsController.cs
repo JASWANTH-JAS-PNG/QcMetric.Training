@@ -85,6 +85,8 @@ public class ClassroomsController : ControllerBase
     /// <param name="status">Filter by status</param>
     /// <param name="category">Filter by category</param>
     /// <param name="department">Filter by department</param>
+    /// <param name="sortBy">Field to sort by (e.g. TrainingTitle, StartDate, Status)</param>
+    /// <param name="sortDirection">Sort direction: asc or desc (default: asc)</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Paginated list of classrooms</returns>
     [HttpGet("paginated")]
@@ -96,6 +98,8 @@ public class ClassroomsController : ControllerBase
         [FromQuery] string? status = null,
         [FromQuery] string? category = null,
         [FromQuery] string? department = null,
+        [FromQuery] string? sortBy = "CreatedAt",
+        [FromQuery] string? sortDirection = "desc",
         CancellationToken cancellationToken = default)
     {
         var query = new GetPaginatedClassroomsQuery
@@ -105,7 +109,9 @@ public class ClassroomsController : ControllerBase
             SearchTerm = searchTerm,
             Status = status,
             Category = category,
-            Department = department
+            Department = department,
+            SortBy = sortBy,
+            SortDirection = sortDirection
         };
 
         var result = await _queryDispatcher.DispatchAsync(query, cancellationToken);
@@ -336,6 +342,72 @@ public class ClassroomsController : ControllerBase
     }
 
     /// <summary>
+    /// Update the status of a classroom
+    /// </summary>
+    /// <param name="id">Classroom ID</param>
+    /// <param name="request">Status update request</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>Success status</returns>
+    [HttpPatch("{id}/status")]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValueDataResponse<bool>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ValueDataResponse<bool>>> UpdateStatus(
+        Guid id,
+        [FromBody] UpdateClassroomStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (id != request.ClassroomId)
+        {
+            return BadRequest(ValueDataResponse<bool>.Failure("ID mismatch"));
+        }
+
+        if (!ModelState.IsValid)
+        {
+            var validationErrors = new List<ValidationItem>();
+            foreach (var kvp in ModelState)
+            {
+                if (kvp.Value?.Errors != null)
+                {
+                    foreach (var error in kvp.Value.Errors)
+                    {
+                        var errorMessage = string.IsNullOrEmpty(error.ErrorMessage)
+                            ? error.Exception?.Message ?? "Invalid value"
+                            : error.ErrorMessage;
+                        validationErrors.Add(new ValidationItem(kvp.Key, errorMessage));
+                    }
+                }
+            }
+
+            return BadRequest(ValueDataResponse<bool>.Failure(
+                "Invalid status update request. Please check the request body.",
+                validationErrors));
+        }
+
+        try
+        {
+            var command = new UpdateClassroomStatusCommand
+            {
+                ClassroomId = request.ClassroomId,
+                Status = request.Status
+            };
+
+            var result = await _commandDispatcher.DispatchAsync(command, cancellationToken);
+
+            if (!result)
+            {
+                return NotFound(ValueDataResponse<bool>.Failure("Classroom not found"));
+            }
+
+            return Ok(ValueDataResponse<bool>.Success(true, "Classroom status updated successfully"));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ValueDataResponse<bool>.Failure(ex.Message));
+        }
+    }
+
+    /// <summary>
     /// Create a new classroom with sessions
     /// </summary>
     /// <param name="request">Classroom creation request with trainers and sessions</param>
@@ -370,20 +442,32 @@ public class ClassroomsController : ControllerBase
                 validationErrors));
         }
 
-        var command = new CreateClassroomCommand
+        try
         {
-            TrainingId = request.TrainingId,
-            Notes = request.Notes,
-            Trainers = request.Trainers,
-            Sessions = request.Sessions
-        };
+            var command = new CreateClassroomCommand
+            {
+                TrainingId = request.TrainingId,
+                TrainingTitle = request.TrainingTitle,
+                TrainingCode = request.TrainingCode,
+                Description = request.Description,
+                Notes = request.Notes,
+                Category = request.Category,
+                DeliveryMode = request.DeliveryMode,
+                Trainers = request.Trainers,
+                Sessions = request.Sessions
+            };
 
-        var classroomId = await _commandDispatcher.DispatchAsync(command, cancellationToken);
+            var classroomId = await _commandDispatcher.DispatchAsync(command, cancellationToken);
 
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = classroomId },
-            ValueDataResponse<Guid>.Success(classroomId, "Classroom created successfully"));
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = classroomId },
+                ValueDataResponse<Guid>.Success(classroomId, "Classroom created successfully"));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ValueDataResponse<Guid>.Failure(ex.Message));
+        }
     }
 
     /// <summary>
@@ -425,22 +509,35 @@ public class ClassroomsController : ControllerBase
                 validationErrors));
         }
 
-        var command = new UpdateClassroomCommand
+        try
         {
-            Id = request.Id,
-            Notes = request.Notes,
-            Trainers = null, // TrainerIds mapping would go here if needed
-            Sessions = request.Sessions
-        };
+            var command = new UpdateClassroomCommand
+            {
+                Id = request.Id,
+                TrainingTitle = request.TrainingTitle,
+                TrainingCode = request.TrainingCode,
+                Description = request.Description,
+                Notes = request.Notes,
+                Department = request.Department,
+                Category = request.Category,
+                DeliveryMode = request.DeliveryMode,
+                Trainers = request.Trainers,
+                Sessions = request.Sessions
+            };
 
-        var result = await _commandDispatcher.DispatchAsync(command, cancellationToken);
+            var result = await _commandDispatcher.DispatchAsync(command, cancellationToken);
 
-        if (!result)
-        {
-            return NotFound(ValueDataResponse<bool>.Failure("Classroom not found"));
+            if (!result)
+            {
+                return NotFound(ValueDataResponse<bool>.Failure("Classroom not found"));
+            }
+
+            return Ok(ValueDataResponse<bool>.Success(true, "Classroom updated successfully"));
         }
-
-        return Ok(ValueDataResponse<bool>.Success(true, "Classroom updated successfully"));
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ValueDataResponse<bool>.Failure(ex.Message));
+        }
     }
 
     /// <summary>

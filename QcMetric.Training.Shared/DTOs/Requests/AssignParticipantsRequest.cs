@@ -20,8 +20,11 @@ public class AssignParticipantsRequest
 /// </summary>
 public class ParticipantRequest
 {
+    /// <summary>ClassroomSessionParticipant record ID. Null for new, existing ID for update.</summary>
+    public Guid? Id { get; set; }
+
     [Required(ErrorMessage = "User ID is required")]
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
 
     [Required(ErrorMessage = "Employee ID is required")]
     [MaxLength(50, ErrorMessage = "Employee ID cannot exceed 50 characters")]

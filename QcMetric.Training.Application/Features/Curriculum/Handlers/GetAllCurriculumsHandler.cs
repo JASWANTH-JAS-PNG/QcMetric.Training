@@ -33,18 +33,19 @@ public class GetAllCurriculumsHandler : IQueryHandler<GetAllCurriculumsQuery, Li
             CreatedBy = c.CreatedBy,
             UpdatedAt = c.UpdatedAt,
             UpdatedBy = c.UpdatedBy,
-            Trainings = c.CurriculumTrainings
-                .OrderBy(ct => ct.SequenceNumber)
-                .Select(ct => new TrainingWithSequenceDto
-                {
-                    CurriculumTrainingId = ct.Id,
-                    TrainingId = ct.TrainingId,
-                    Name = ct.Training.Title,
-                    SequenceNumber = ct.SequenceNumber,
-                    TrainingType = ct.TrainingType,
-                    WaitingPeriodValue = ct.WaitingPeriodValue,
-                    WaitingPeriodUnit = ct.WaitingPeriodUnit
-                }).ToList()
+            Trainings = new List<TrainingWithSequenceDto>()
+            //Trainings = c.CurriculumTrainings
+            //    .OrderBy(ct => ct.SequenceNumber)
+            //    .Select(ct => new TrainingWithSequenceDto
+            //    {
+            //        CurriculumTrainingId = ct.Id,
+            //        TrainingId = ct.TrainingId,
+            //        Name = ct.Training.Title,
+            //        SequenceNumber = ct.SequenceNumber,
+            //        TrainingType = ct.TrainingType,
+            //        WaitingPeriodValue = ct.WaitingPeriodValue,
+            //        WaitingPeriodUnit = ct.WaitingPeriodUnit
+            //    }).ToList()
         }).ToList();
     }
 }

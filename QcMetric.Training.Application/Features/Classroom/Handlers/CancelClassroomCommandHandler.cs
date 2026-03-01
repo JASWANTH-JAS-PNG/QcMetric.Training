@@ -12,16 +12,16 @@ namespace QcMetric.Training.Application.Features.Classroom.Handlers;
 public class CancelClassroomCommandHandler : ICommandHandler<CancelClassroomCommand, bool>
 {
     private readonly IClassroomRepository _classroomRepository;
-    private readonly ITenantContext _tenantContext;
+    private readonly ITenantContextAccessor _tenantAccessor;
     private readonly ILogger<CancelClassroomCommandHandler> _logger;
 
     public CancelClassroomCommandHandler(
         IClassroomRepository classroomRepository,
-        ITenantContext tenantContext,
+        ITenantContextAccessor tenantAccessor,
         ILogger<CancelClassroomCommandHandler> logger)
     {
         _classroomRepository = classroomRepository;
-        _tenantContext = tenantContext;
+        _tenantAccessor = tenantAccessor;
         _logger = logger;
     }
 
@@ -38,27 +38,29 @@ public class CancelClassroomCommandHandler : ICommandHandler<CancelClassroomComm
         }
 
         // Validate classroom can be cancelled
-        if (classroom.Status == "Completed")
+        if (classroom.Status == ClassroomStatus.Completed)
         {
             _logger.LogWarning("Classroom {ClassroomId} cannot be cancelled. Already completed", command.ClassroomId);
             throw new InvalidOperationException("Cannot cancel a completed classroom");
         }
 
-        if (classroom.Status == "Cancelled")
+        if (classroom.Status == ClassroomStatus.Cancelled)
         {
             _logger.LogWarning("Classroom {ClassroomId} is already cancelled", command.ClassroomId);
             return true; // Already cancelled, consider it success
         }
 
         // Update status
-        classroom.Status = "Cancelled";
+        var userId = _tenantAccessor.TenantContext?.UserId ?? "System";
+
+        classroom.Status = ClassroomStatus.Cancelled;
         classroom.StatusChangedAt = DateTime.UtcNow;
-        classroom.StatusChangedBy = _tenantContext.UserId ?? "System";
+        classroom.StatusChangedBy = userId;
         classroom.Notes = string.IsNullOrEmpty(classroom.Notes) 
             ? $"Cancelled: {command.Reason}" 
             : $"{classroom.Notes}\n\nCancelled: {command.Reason}";
         classroom.UpdatedAt = DateTime.UtcNow;
-        classroom.UpdatedBy = _tenantContext.UserId ?? "System";
+        classroom.UpdatedBy = userId;
 
         await _classroomRepository.UpdateAsync(classroom, cancellationToken);
 
