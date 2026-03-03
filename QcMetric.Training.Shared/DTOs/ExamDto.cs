@@ -11,6 +11,7 @@ public class ExamDto
     public string? Description { get; set; }
     public Guid? CategoryId { get; set; }
     public string? CategoryName { get; set; }
+    public string? Functionality { get; set; }
     public int TimerDuration { get; set; } = 30;
     public int MaxAttempts { get; set; } = 3;
     public decimal PassingPercentage { get; set; } = 75;

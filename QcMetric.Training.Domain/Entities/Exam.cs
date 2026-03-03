@@ -34,6 +34,11 @@ public class Exam : BaseEntity<Guid>
     public string? CategoryName { get; set; }
 
     /// <summary>
+    /// Functionality/purpose of the exam (e.g., Training, Certification, Evaluation)
+    /// </summary>
+    public string? Functionality { get; set; }
+
+    /// <summary>
     /// Timer duration in minutes (0 = no timer)
     /// </summary>
     public int TimerDuration { get; set; } = 30;

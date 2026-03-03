@@ -46,6 +46,7 @@ public class CreateExamCommandHandler : ICommandHandler<CreateExamCommand, Value
             Description = request.Request.Description,
             CategoryId = request.Request.CategoryId,
             CategoryName = request.Request.CategoryName,
+            Functionality = request.Request.Functionality,
             TimerDuration = request.Request.TimerDuration,
             MaxAttempts = request.Request.MaxAttempts,
             PassingPercentage = request.Request.PassingPercentage,

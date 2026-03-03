@@ -16,6 +16,8 @@ using QcMetric.Training.Application.Features.Exam.Commands;
 using QcMetric.Training.Application.Features.Exam.Queries;
 using QcMetric.Training.Application.Features.TrainingCatalogue.Commands;
 using QcMetric.Training.Application.Features.TrainingCatalogue.Queries;
+using QcMetric.Training.Application.Features.TrainingAssignment.Commands;
+using QcMetric.Training.Application.Features.TrainingAssignment.Queries;
 using QcMetric.Training.Shared.DTOs;
 using QcMetric.Training.Shared.Common;
 using QcMetric.Training.Shared.Response;
@@ -136,6 +138,17 @@ public static class ServiceCollectionExtensions
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Classroom.Queries.GetPaginatedClassroomsQuery, (List<ClassroomListDto> Items, int TotalCount)>, QcMetric.Training.Application.Features.Classroom.Handlers.GetPaginatedClassroomsQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Classroom.Queries.GetClassroomSummaryQuery, ClassroomSummaryDto>, QcMetric.Training.Application.Features.Classroom.Handlers.GetClassroomSummaryQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<QcMetric.Training.Application.Features.Classroom.Queries.GetSessionParticipantsQuery, List<ClassroomParticipantDto>>, QcMetric.Training.Application.Features.Classroom.Handlers.GetSessionParticipantsQueryHandler>();
+        // Register TrainingAssignment Command Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateTrainingAssignmentCommand, ValueDataResponse<List<TrainingAssignmentDto>>>, CreateTrainingAssignmentCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<UpdateTrainingAssignmentCommand, ValueDataResponse<TrainingAssignmentDto>>, UpdateTrainingAssignmentCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<DeleteTrainingAssignmentCommand, DataResponse>, DeleteTrainingAssignmentCommandHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<ToggleAssignmentActiveCommand, DataResponse>, ToggleAssignmentActiveCommandHandler>();
+
+        // Register TrainingAssignment Query Handlers
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllTrainingAssignmentsQuery, PaginatedListResponse<TrainingAssignmentDto>>, GetAllTrainingAssignmentsQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingAssignmentByIdQuery, ValueDataResponse<TrainingAssignmentDto>>, GetTrainingAssignmentByIdQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingAssignmentStatsQuery, ValueDataResponse<TrainingAssignmentStatsDto>>, GetTrainingAssignmentStatsQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingAssignmentSummariesQuery, ValueDataResponse<List<TrainingAssignmentSummaryDto>>>, GetTrainingAssignmentSummariesQueryHandler>();
 
         // Register AutoMapper (if needed)
         // services.AddAutoMapper(typeof(ServiceCollectionExtensions).Assembly);

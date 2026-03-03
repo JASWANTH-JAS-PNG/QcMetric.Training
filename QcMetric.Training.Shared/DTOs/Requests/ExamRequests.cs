@@ -128,6 +128,12 @@ public class CreateExamRequest
     [StringLength(200)]
     public string? CategoryName { get; set; }
     
+    /// <summary>
+    /// Functionality/purpose of the exam
+    /// </summary>
+    [StringLength(200)]
+    public string? Functionality { get; set; }
+    
     [Range(0, 600)]
     public int TimerDuration { get; set; } = 30;
     
@@ -202,6 +208,12 @@ public class UpdateExamRequest
     
     [StringLength(200)]
     public string? CategoryName { get; set; }
+    
+    /// <summary>
+    /// Functionality/purpose of the exam
+    /// </summary>
+    [StringLength(200)]
+    public string? Functionality { get; set; }
     
     [Range(0, 600)]
     public int TimerDuration { get; set; } = 30;
