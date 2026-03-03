@@ -17,7 +17,7 @@ public class CreateCurriculumHandler : ICommandHandler<CreateCurriculumCommand, 
     public async Task<Guid> HandleAsync(CreateCurriculumCommand request, CancellationToken cancellationToken = default)
     {
         if (request.Trainings == null || !request.Trainings.Any())
-            throw new Exception("At least one training required.");
+            throw new InvalidOperationException("At least one training is required.");
 
         var trainingIds = request.Trainings
             .Select(t => t.TrainingId)
@@ -25,15 +25,15 @@ public class CreateCurriculumHandler : ICommandHandler<CreateCurriculumCommand, 
             .ToList();
 
         if (!await _repo.TrainingIdsExistAsync(trainingIds))
-            throw new Exception("Invalid training id.");
+            throw new InvalidOperationException("One or more training IDs are invalid.");
 
         if (trainingIds.Count != request.Trainings.Count)
-            throw new Exception("Duplicate TrainingId detected.");
+            throw new InvalidOperationException("Duplicate TrainingId detected.");
 
         if (request.Trainings
             .Select(t => t.SequenceNumber)
             .Distinct().Count() != request.Trainings.Count)
-            throw new Exception("Duplicate sequence number.");
+            throw new InvalidOperationException("Duplicate sequence number.");
 
         // Auto-generate CurriculumCode if not provided or empty
         var curriculumCode = string.IsNullOrWhiteSpace(request.CurriculumCode)

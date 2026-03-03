@@ -27,8 +27,8 @@ public class UpdateCurriculumCommandHandler : ICommandHandler<UpdateCurriculumCo
     {
         var userId = _tenantAccessor.TenantContext?.UserId ?? "System";
 
-        // Tenant isolation and soft-delete are handled by ApplicationDbContext global query filter
-        var curriculum = await _repo.GetByIdAsync(request.Id);
+        // Load curriculum + ALL trainings (including soft-deleted) to handle reactivation
+        var (curriculum, allTrainings) = await _repo.GetByIdWithAllTrainingsAsync(request.Id, cancellationToken);
 
         if (curriculum == null)
             return false;
@@ -42,15 +42,15 @@ public class UpdateCurriculumCommandHandler : ICommandHandler<UpdateCurriculumCo
                 .ToList();
 
             if (!await _repo.TrainingIdsExistAsync(trainingIds))
-                throw new Exception("Invalid training id.");
+                throw new InvalidOperationException("One or more training IDs are invalid.");
 
             if (trainingIds.Count != request.Trainings.Count)
-                throw new Exception("Duplicate TrainingId detected.");
+                throw new InvalidOperationException("Duplicate TrainingId detected.");
 
             if (request.Trainings
                 .Select(t => t.SequenceNumber)
                 .Distinct().Count() != request.Trainings.Count)
-                throw new Exception("Duplicate sequence number.");
+                throw new InvalidOperationException("Duplicate sequence number.");
         }
 
         // Update curriculum scalar properties
@@ -59,17 +59,26 @@ public class UpdateCurriculumCommandHandler : ICommandHandler<UpdateCurriculumCo
         curriculum.CurriculumCode = request.CurriculumCode;
         curriculum.versionNumber = request.VersionNumber;
         curriculum.status = request.Status;
+        curriculum.UpdatedAt = DateTime.UtcNow;
+        curriculum.UpdatedBy = userId;
 
         // Smart upsert of CurriculumTraining child rows
         if (request.Trainings != null)
         {
+            // Build a set of incoming CurriculumTrainingIds (for existing rows being sent back)
             var incomingIds = request.Trainings
                 .Where(t => t.CurriculumTrainingId.HasValue && t.CurriculumTrainingId != Guid.Empty)
                 .Select(t => t.CurriculumTrainingId!.Value)
                 .ToHashSet();
 
-            // Soft-delete rows that are no longer in the incoming list
-            foreach (var existing in curriculum.CurriculumTrainings)
+            // Build a set of incoming TrainingIds (for matching soft-deleted rows to reactivate)
+            var incomingTrainingIds = request.Trainings
+                .Where(t => !t.CurriculumTrainingId.HasValue || t.CurriculumTrainingId == Guid.Empty)
+                .Select(t => t.TrainingId)
+                .ToHashSet();
+
+            // 1. Soft-delete active rows that are no longer in the incoming list
+            foreach (var existing in allTrainings.Where(ct => !ct.IsDeleted))
             {
                 if (!incomingIds.Contains(existing.Id))
                 {
@@ -82,16 +91,29 @@ public class UpdateCurriculumCommandHandler : ICommandHandler<UpdateCurriculumCo
                 }
             }
 
+            // 2. Process each incoming training item
             foreach (var item in request.Trainings)
             {
                 if (item.CurriculumTrainingId.HasValue && item.CurriculumTrainingId != Guid.Empty)
                 {
-                    // Update existing row
-                    var existing = curriculum.CurriculumTrainings
+                    // Case A: Update an existing row (may also be soft-deleted — reactivate it)
+                    var existing = allTrainings
                         .FirstOrDefault(ct => ct.Id == item.CurriculumTrainingId.Value);
 
                     if (existing != null)
                     {
+                        // Reactivate if it was soft-deleted
+                        if (existing.IsDeleted)
+                        {
+                            existing.IsDeleted = false;
+                            existing.DeletedAt = null;
+                            existing.DeletedBy = null;
+                            _logger.LogInformation(
+                                "Reactivating soft-deleted CurriculumTraining {Id} in Curriculum {CurriculumId}",
+                                existing.Id, curriculum.Id);
+                        }
+
+                        existing.TrainingId = item.TrainingId;
                         existing.SequenceNumber = item.SequenceNumber;
                         existing.TrainingType = item.TrainingType;
                         existing.WaitingPeriodValue = item.WaitingPeriodValue;
@@ -105,19 +127,46 @@ public class UpdateCurriculumCommandHandler : ICommandHandler<UpdateCurriculumCo
                 }
                 else
                 {
-                    // Insert new row
-                    curriculum.CurriculumTrainings.Add(new CurriculumTraining
+                    // Case B: New entry — check if a soft-deleted record with same TrainingId exists
+                    var softDeleted = allTrainings
+                        .FirstOrDefault(ct => ct.IsDeleted && ct.TrainingId == item.TrainingId);
+
+                    if (softDeleted != null)
                     {
-                        CurriculumId = curriculum.Id,
-                        TrainingId = item.TrainingId,
-                        SequenceNumber = item.SequenceNumber,
-                        TrainingType = item.TrainingType,
-                        WaitingPeriodValue = item.WaitingPeriodValue,
-                        WaitingPeriodUnit = item.WaitingPeriodUnit,
-                    });
-                    _logger.LogInformation(
-                        "Adding new CurriculumTraining for Training {TrainingId} to Curriculum {CurriculumId}",
-                        item.TrainingId, curriculum.Id);
+                        // Reactivate the soft-deleted record and update its values
+                        softDeleted.IsDeleted = false;
+                        softDeleted.DeletedAt = null;
+                        softDeleted.DeletedBy = null;
+                        softDeleted.SequenceNumber = item.SequenceNumber;
+                        softDeleted.TrainingType = item.TrainingType;
+                        softDeleted.WaitingPeriodValue = item.WaitingPeriodValue;
+                        softDeleted.WaitingPeriodUnit = item.WaitingPeriodUnit;
+                        softDeleted.UpdatedAt = DateTime.UtcNow;
+                        softDeleted.UpdatedBy = userId;
+                        _logger.LogInformation(
+                            "Reactivating soft-deleted CurriculumTraining {Id} (TrainingId: {TrainingId}) in Curriculum {CurriculumId}",
+                            softDeleted.Id, item.TrainingId, curriculum.Id);
+                    }
+                    else
+                    {
+                        // Insert a brand new record via repository (avoids EF tracking conflicts)
+                        await _repo.AddCurriculumTrainingAsync(new CurriculumTraining
+                        {
+                            CurriculumId = curriculum.Id,
+                            TrainingId = item.TrainingId,
+                            SequenceNumber = item.SequenceNumber,
+                            TrainingType = item.TrainingType,
+                            WaitingPeriodValue = item.WaitingPeriodValue,
+                            WaitingPeriodUnit = item.WaitingPeriodUnit,
+                            CreatedBy = userId,
+                            CreatedAt = DateTime.UtcNow,
+                            TenantId = curriculum.TenantId,
+                            PlantLocationId = curriculum.PlantLocationId
+                        }, cancellationToken);
+                        _logger.LogInformation(
+                            "Adding new CurriculumTraining for Training {TrainingId} to Curriculum {CurriculumId}",
+                            item.TrainingId, curriculum.Id);
+                    }
                 }
             }
         }

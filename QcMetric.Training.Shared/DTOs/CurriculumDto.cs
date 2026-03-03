@@ -10,8 +10,10 @@ public class CurriculumDto
     public int TrainingCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public string? CreatedBy { get; set; }
+    public string CreatedByName { get; set; } = string.Empty;
     public DateTime? UpdatedAt { get; set; }
     public string? UpdatedBy { get; set; }
+    public string UpdatedByName { get; set; } = string.Empty;
 
      public List<TrainingWithSequenceDto> Trainings { get; set; } = new List<TrainingWithSequenceDto>();
 }

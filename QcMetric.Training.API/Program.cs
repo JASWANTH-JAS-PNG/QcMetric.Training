@@ -150,6 +150,35 @@ try
         throw;
     }
 
+    // Override [ApiController] model validation to return ValueDataResponse format
+    // PostConfigure ensures this runs AFTER any platform configuration
+    builder.Services.PostConfigure<ApiBehaviorOptions>(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var validationErrors = new List<QcMetric.Training.Shared.Response.ValidationItem>();
+            foreach (var kvp in context.ModelState)
+            {
+                if (kvp.Value?.Errors != null)
+                {
+                    foreach (var error in kvp.Value.Errors)
+                    {
+                        var errorMessage = string.IsNullOrEmpty(error.ErrorMessage)
+                            ? error.Exception?.Message ?? "Invalid value"
+                            : error.ErrorMessage;
+                        validationErrors.Add(new QcMetric.Training.Shared.Response.ValidationItem(kvp.Key, errorMessage));
+                    }
+                }
+            }
+
+            var response = QcMetric.Training.Shared.Response.ValueDataResponse<object>.Failure(
+                "Invalid request data. Please check the request body.",
+                validationErrors);
+
+            return new BadRequestObjectResult(response);
+        };
+    });
+
     // ⭐ STEP 6: ADD APPLICATION SERVICES
     try
     {
@@ -237,7 +266,8 @@ try
     // Development configuration
     if (app.Environment.IsDevelopment())
     {
-        app.UseDeveloperExceptionPage();
+        // NOTE: Do NOT use UseDeveloperExceptionPage() — it can re-execute the pipeline
+        // on exception with an empty body. GlobalExceptionMiddleware handles all errors.
         app.UseSwagger();
         app.UseSwaggerUI(options =>
         {
