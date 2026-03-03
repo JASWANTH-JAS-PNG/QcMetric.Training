@@ -50,6 +50,15 @@ public class ApplicationDbContext : DbContext
     public DbSet<ClassroomSessionParticipant> ClassroomSessionParticipants => Set<ClassroomSessionParticipant>();
     public DbSet<ClassroomAttendance> ClassroomAttendances => Set<ClassroomAttendance>();
   
+    public DbSet<TrainingAssignment> TrainingAssignments => Set<TrainingAssignment>();
+    public DbSet<TrainingAssignmentVersion> TrainingAssignmentVersions => Set<TrainingAssignmentVersion>();
+    public DbSet<TrainingAssignmentChangeLog> TrainingAssignmentChangeLogs => Set<TrainingAssignmentChangeLog>();
+    public DbSet<UserTrainingRecord> UserTrainingRecords => Set<UserTrainingRecord>();
+    public DbSet<UserTrainingRecordAssignmentMap> UserTrainingRecordAssignmentMaps => Set<UserTrainingRecordAssignmentMap>();
+    public DbSet<UserCurriculumProgress> UserCurriculumProgressEntries => Set<UserCurriculumProgress>();
+    public DbSet<TrainingEvidence> TrainingEvidences => Set<TrainingEvidence>();
+    public DbSet<TrainingNotification> TrainingNotifications => Set<TrainingNotification>();
+    public DbSet<TrainingRetrainingSchedule> TrainingRetrainingSchedules => Set<TrainingRetrainingSchedule>();
 
     // === READ-ONLY ENTITIES FROM TENANTDB (Managed by AuthService) ===
     /// <summary>
@@ -146,6 +155,7 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
             entity.Property(e => e.Description).HasMaxLength(2000);
             entity.Property(e => e.CategoryName).HasMaxLength(200);
+            entity.Property(e => e.Functionality).HasMaxLength(200);
             entity.Property(e => e.Version).HasMaxLength(20);
             entity.Property(e => e.PassingPercentage).HasPrecision(5, 2);
             entity.Property(e => e.TotalPoints).HasPrecision(10, 2);
@@ -320,6 +330,206 @@ public class ApplicationDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(e => e.ParticipantId)
                 .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        // TRAININGASSIGNMENT CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingAssignment>(entity =>
+        {
+            entity.HasIndex(e => e.TenantId);
+            entity.HasIndex(e => e.TypeId).HasFilter("[TypeId] IS NOT NULL");
+            entity.HasIndex(e => e.AssignedToUserId).HasFilter("[AssignedToUserId] IS NOT NULL");
+            entity.HasIndex(e => e.AssignedToGroupId).HasFilter("[AssignedToGroupId] IS NOT NULL");
+            entity.HasIndex(e => e.AssignedToDepartmentId).HasFilter("[AssignedToDepartmentId] IS NOT NULL");
+            entity.HasIndex(e => e.AssignedToRoleId).HasFilter("[AssignedToRoleId] IS NOT NULL");
+            entity.HasIndex(e => e.AssignedToPlantId).HasFilter("[AssignedToPlantId] IS NOT NULL");
+            entity.HasIndex(e => e.AssignedToOrganizationId).HasFilter("[AssignedToOrganizationId] IS NOT NULL");
+            entity.HasIndex(e => new { e.IsActive, e.AssignmentLevel });
+
+            entity.Property(e => e.AssignmentLevel).HasMaxLength(20).IsRequired();
+            entity.Property(e => e.TrainingType).HasMaxLength(20).IsRequired();
+            entity.Property(e => e.AssignedToUserId).HasMaxLength(100);
+            entity.Property(e => e.AssignedToDepartmentId).HasMaxLength(100);
+            entity.Property(e => e.AssignedToRoleId).HasMaxLength(100);
+            entity.Property(e => e.AssignedToPlantId).HasMaxLength(100);
+            entity.Property(e => e.AssignedToOrganizationId).HasMaxLength(100);
+            entity.Property(e => e.Priority).HasMaxLength(10);
+            entity.Property(e => e.AssignedByUserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Remarks).HasMaxLength(1000);
+        });
+
+        // ========================================
+        // TRAININGASSIGNMENTVERSION CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingAssignmentVersion>(entity =>
+        {
+            entity.HasIndex(e => new { e.AssignmentId, e.VersionNumber });
+
+            entity.HasOne(e => e.Assignment)
+                .WithMany(a => a.Versions)
+                .HasForeignKey(e => e.AssignmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.ChangeType).HasMaxLength(20).IsRequired();
+            entity.Property(e => e.ChangedByUserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.ChangeReason).HasMaxLength(500);
+        });
+
+        // ========================================
+        // TRAININGASSIGNMENTCHANGELOG CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingAssignmentChangeLog>(entity =>
+        {
+            entity.HasOne(e => e.Version)
+                .WithMany(v => v.ChangeLogs)
+                .HasForeignKey(e => e.VersionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.FieldName).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.OldValue).HasMaxLength(1000);
+            entity.Property(e => e.NewValue).HasMaxLength(1000);
+        });
+
+        // ========================================
+        // USERTRAININGRECORD CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<UserTrainingRecord>(entity =>
+        {
+            entity.HasIndex(e => new { e.UserId, e.Status }).IncludeProperties(e => new { e.TrainingCourseId, e.CompletedAt });
+            entity.HasIndex(e => new { e.TrainingCourseId, e.IsActive });
+            entity.HasIndex(e => e.ValidUntil).HasFilter("[ValidUntil] IS NOT NULL AND [IsActive] = 1");
+            entity.HasIndex(e => e.DueDate).HasFilter("[DueDate] IS NOT NULL AND [Status] <> 'Completed' AND [Status] <> 'Cancelled' AND [Status] <> 'Waived'");
+            entity.HasIndex(e => e.PreviousRecordId).HasFilter("[PreviousRecordId] IS NOT NULL");
+
+            entity.HasOne(e => e.PreviousRecord)
+                .WithMany()
+                .HasForeignKey(e => e.PreviousRecordId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.UserName).HasMaxLength(200);
+            entity.Property(e => e.Email).HasMaxLength(255);
+            entity.Property(e => e.Department).HasMaxLength(200);
+            entity.Property(e => e.Role).HasMaxLength(200);
+            entity.Property(e => e.Status).HasMaxLength(20).IsRequired();
+            entity.Property(e => e.ResultStatus).HasMaxLength(20);
+            entity.Property(e => e.Score).HasPrecision(5, 2);
+            entity.Property(e => e.ActionComments).HasMaxLength(2000);
+            entity.Property(e => e.ActionSignature).HasMaxLength(500);
+        });
+
+        // ========================================
+        // USERTRAININGRECORDASSIGNMENTMAP CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<UserTrainingRecordAssignmentMap>(entity =>
+        {
+            entity.HasIndex(e => e.AssignmentId);
+            entity.HasIndex(e => e.SourceCurriculumId).HasFilter("[SourceCurriculumId] IS NOT NULL");
+            entity.HasIndex(e => new { e.RecordId, e.AssignmentId, e.SourceCurriculumId }).IsUnique();
+
+            entity.HasOne(e => e.Record)
+                .WithMany(r => r.AssignmentMaps)
+                .HasForeignKey(e => e.RecordId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Assignment)
+                .WithMany(a => a.RecordMaps)
+                .HasForeignKey(e => e.AssignmentId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        // ========================================
+        // USERCURRICULUMPROGRESS CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<UserCurriculumProgress>(entity =>
+        {
+            entity.HasIndex(e => new { e.UserId, e.Status });
+            entity.HasIndex(e => e.CurriculumId);
+            entity.HasIndex(e => new { e.UserId, e.AssignmentId, e.CurriculumId }).IsUnique();
+
+            entity.HasOne(e => e.Assignment)
+                .WithMany(a => a.CurriculumProgressEntries)
+                .HasForeignKey(e => e.AssignmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Status).HasMaxLength(20).IsRequired();
+            entity.Property(e => e.OverallPercentage).HasPrecision(5, 2);
+        });
+
+        // ========================================
+        // TRAININGEVIDENCE CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingEvidence>(entity =>
+        {
+            entity.HasIndex(e => e.RecordId);
+
+            entity.HasOne(e => e.Record)
+                .WithMany(r => r.Evidence)
+                .HasForeignKey(e => e.RecordId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.EvidenceType).HasMaxLength(20).IsRequired();
+            entity.Property(e => e.FileName).HasMaxLength(255);
+            entity.Property(e => e.FilePath).HasMaxLength(500);
+            entity.Property(e => e.MimeType).HasMaxLength(100);
+            entity.Property(e => e.CertificateNumber).HasMaxLength(100);
+            entity.Property(e => e.IssuedBy).HasMaxLength(200);
+            entity.Property(e => e.Description).HasMaxLength(500);
+            entity.Property(e => e.VerifiedByUserId).HasMaxLength(100);
+        });
+
+        // ========================================
+        // TRAININGNOTIFICATION CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingNotification>(entity =>
+        {
+            entity.HasIndex(e => new { e.UserId, e.Status }).IncludeProperties(e => new { e.NotificationType, e.CreatedAt });
+            entity.HasIndex(e => e.AssignmentId).HasFilter("[AssignmentId] IS NOT NULL");
+            entity.HasIndex(e => new { e.Status, e.ScheduledAt }).HasFilter("[Status] IN ('Pending','Queued')");
+
+            entity.HasOne(e => e.Assignment)
+                .WithMany(a => a.Notifications)
+                .HasForeignKey(e => e.AssignmentId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.Record)
+                .WithMany()
+                .HasForeignKey(e => e.RecordId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.NotificationType).HasMaxLength(30).IsRequired();
+            entity.Property(e => e.NotificationChannel).HasMaxLength(10).IsRequired();
+            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
+            entity.Property(e => e.Status).HasMaxLength(15).IsRequired();
+            entity.Property(e => e.FailureReason).HasMaxLength(500);
+        });
+
+        // ========================================
+        // TRAININGRETRAININGSCHEDULE CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<TrainingRetrainingSchedule>(entity =>
+        {
+            entity.HasIndex(e => new { e.Status, e.ScheduledRetrainingDate }).HasFilter("[Status] = 'Scheduled'");
+            entity.HasIndex(e => new { e.UserId, e.TrainingCourseId });
+
+            entity.HasOne(e => e.OriginalRecord)
+                .WithMany()
+                .HasForeignKey(e => e.OriginalRecordId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.OriginalAssignment)
+                .WithMany()
+                .HasForeignKey(e => e.OriginalAssignmentId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Status).HasMaxLength(15).IsRequired();
+            entity.Property(e => e.ErrorMessage).HasMaxLength(500);
         });
 
         // Apply configurations

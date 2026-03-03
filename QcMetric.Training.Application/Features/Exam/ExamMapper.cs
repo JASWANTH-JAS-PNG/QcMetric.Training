@@ -20,6 +20,7 @@ public static class ExamMapper
             Description = entity.Description,
             CategoryId = entity.CategoryId,
             CategoryName = entity.CategoryName,
+            Functionality = entity.Functionality,
             TimerDuration = entity.TimerDuration,
             MaxAttempts = entity.MaxAttempts,
             PassingPercentage = entity.PassingPercentage,

@@ -129,13 +129,16 @@ public class ExamRepository : IExamRepository
         string? searchTerm = null,
         string? status = null,
         Guid? categoryId = null,
-        bool? isActive = null)
+        bool? isActive = null,
+        string? functionality = null,
+        string? statuses = null,
+        string? categoryNames = null)
     {
         var tenantIdStr = tenantId.ToString();
         var query = _context.Exams
             .Where(x => x.TenantId == tenantIdStr && !x.IsDeleted);
 
-        query = ApplyFilters(query, searchTerm, status, categoryId, isActive);
+        query = ApplyFilters(query, searchTerm, status, categoryId, isActive, functionality, statuses, categoryNames);
 
         var totalCount = await query.CountAsync();
 
@@ -155,7 +158,10 @@ public class ExamRepository : IExamRepository
         string? searchTerm = null,
         string? status = null,
         Guid? categoryId = null,
-        bool? isActive = null)
+        bool? isActive = null,
+        string? functionality = null,
+        string? statuses = null,
+        string? categoryNames = null)
     {
         var tenantIdStr = tenantId.ToString();
         var query = _context.Exams
@@ -168,7 +174,7 @@ public class ExamRepository : IExamRepository
             .AsSplitQuery()
             .Where(x => x.TenantId == tenantIdStr && !x.IsDeleted);
 
-        query = ApplyFilters(query, searchTerm, status, categoryId, isActive);
+        query = ApplyFilters(query, searchTerm, status, categoryId, isActive, functionality, statuses, categoryNames);
 
         var totalCount = await query.CountAsync();
 
@@ -187,7 +193,10 @@ public class ExamRepository : IExamRepository
         string? searchTerm,
         string? status,
         Guid? categoryId,
-        bool? isActive)
+        bool? isActive,
+        string? functionality = null,
+        string? statuses = null,
+        string? categoryNames = null)
     {
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
@@ -211,6 +220,35 @@ public class ExamRepository : IExamRepository
         if (isActive.HasValue)
         {
             query = query.Where(x => x.IsActive == isActive.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(functionality))
+        {
+            query = query.Where(x => x.Functionality != null && x.Functionality == functionality);
+        }
+
+        // Multi-value status filter (comma-separated)
+        if (!string.IsNullOrWhiteSpace(statuses))
+        {
+            var statusList = statuses.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(s => Enum.TryParse<ExamStatus>(s, out var es) ? (ExamStatus?)es : null)
+                .Where(s => s.HasValue)
+                .Select(s => s!.Value)
+                .ToList();
+            if (statusList.Count > 0)
+            {
+                query = query.Where(x => statusList.Contains(x.Status));
+            }
+        }
+
+        // Multi-value category name filter (comma-separated)
+        if (!string.IsNullOrWhiteSpace(categoryNames))
+        {
+            var catList = categoryNames.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            if (catList.Count > 0)
+            {
+                query = query.Where(x => x.CategoryName != null && catList.Contains(x.CategoryName));
+            }
         }
 
         return query;

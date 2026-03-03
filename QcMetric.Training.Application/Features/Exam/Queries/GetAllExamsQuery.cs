@@ -10,7 +10,10 @@ public record GetAllExamsQuery(
     string? SearchTerm = null,
     string? Status = null,
     Guid? CategoryId = null,
-    bool? IsActive = null) : IQuery<PaginatedListResponse<ExamDto>>
+    bool? IsActive = null,
+    string? Functionality = null,
+    string? Statuses = null,
+    string? CategoryNames = null) : IQuery<PaginatedListResponse<ExamDto>>
 {
     public Guid QueryId { get; } = Guid.NewGuid();
     public DateTime Timestamp { get; } = DateTime.UtcNow;

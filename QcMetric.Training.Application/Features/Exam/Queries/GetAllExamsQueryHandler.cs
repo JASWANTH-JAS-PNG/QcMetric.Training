@@ -34,7 +34,10 @@ public class GetAllExamsQueryHandler : IQueryHandler<GetAllExamsQuery, Paginated
             query.SearchTerm,
             query.Status,
             query.CategoryId,
-            query.IsActive);
+            query.IsActive,
+            query.Functionality,
+            query.Statuses,
+            query.CategoryNames);
 
         var dtos = items.Select(ExamMapper.ToDto).ToList();
 

@@ -43,8 +43,11 @@ public class ExamController : ControllerBase
         [FromQuery] int pageSize = 10,
         [FromQuery] string? searchTerm = null,
         [FromQuery] string? status = null,
+        [FromQuery] string? statuses = null,
         [FromQuery] Guid? categoryId = null,
+        [FromQuery] string? categoryNames = null,
         [FromQuery] bool? isActive = null,
+        [FromQuery] string? functionality = null,
         CancellationToken cancellationToken = default)
     {
         try
@@ -55,7 +58,7 @@ public class ExamController : ControllerBase
                 PageSize = pageSize
             };
 
-            var query = new GetAllExamsQuery(pagination, searchTerm, status, categoryId, isActive)
+            var query = new GetAllExamsQuery(pagination, searchTerm, status, categoryId, isActive, functionality, statuses, categoryNames)
             {
                 CorrelationId = HttpContext.TraceIdentifier,
                 TenantId = Guid.TryParse(_tenantContext.TenantId, out var tid) ? tid : null

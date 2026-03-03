@@ -62,6 +62,7 @@ public class UpdateExamCommandHandler : ICommandHandler<UpdateExamCommand, Value
         existing.Description = request.Request.Description;
         existing.CategoryId = request.Request.CategoryId;
         existing.CategoryName = request.Request.CategoryName;
+        existing.Functionality = request.Request.Functionality;
         existing.TimerDuration = request.Request.TimerDuration;
         existing.MaxAttempts = request.Request.MaxAttempts;
         existing.PassingPercentage = request.Request.PassingPercentage;

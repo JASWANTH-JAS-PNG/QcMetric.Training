@@ -19,14 +19,20 @@ public interface IExamRepository
         string? searchTerm = null,
         string? status = null,
         Guid? categoryId = null,
-        bool? isActive = null);
+        bool? isActive = null,
+        string? functionality = null,
+        string? statuses = null,
+        string? categoryNames = null);
     Task<(IEnumerable<Exam> Items, int TotalCount)> GetAllWithQuestionsAsync(
         Guid tenantId,
         PaginationParameters pagination,
         string? searchTerm = null,
         string? status = null,
         Guid? categoryId = null,
-        bool? isActive = null);
+        bool? isActive = null,
+        string? functionality = null,
+        string? statuses = null,
+        string? categoryNames = null);
     Task<ExamStatsDto> GetExamStatsAsync(Guid tenantId);
     Task ReplaceQuestionsAsync(Guid examId, List<ExamQuestion> newQuestions);
     Task<bool> UpdateQuestionCountAsync(Guid examId, int count, decimal totalPoints);
