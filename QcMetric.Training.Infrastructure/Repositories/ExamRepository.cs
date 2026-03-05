@@ -34,6 +34,15 @@ public class ExamRepository : IExamRepository
             }
         }
 
+        // Add exam categories if provided
+        if (entity.ExamCategories != null && entity.ExamCategories.Any())
+        {
+            foreach (var ec in entity.ExamCategories)
+            {
+                await _context.ExamCategories.AddAsync(ec);
+            }
+        }
+
         await _context.Exams.AddAsync(entity);
         await _context.SaveChangesAsync();
         return entity;
@@ -88,6 +97,7 @@ public class ExamRepository : IExamRepository
                 .ThenInclude(q => q.MatchingItems.Where(m => !m.IsDeleted).OrderBy(m => m.DisplayOrder))
             .Include(x => x.Questions.Where(q => !q.IsDeleted).OrderBy(q => q.QuestionNumber))
                 .ThenInclude(q => q.OrderItems.Where(o => !o.IsDeleted).OrderBy(o => o.DisplayOrder))
+            .Include(x => x.ExamCategories.Where(ec => !ec.IsDeleted))
             .AsSplitQuery()
             .FirstOrDefaultAsync(x => x.Id == id && x.TenantId == tenantIdStr && !x.IsDeleted);
     }
@@ -331,5 +341,28 @@ public class ExamRepository : IExamRepository
 
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    public async Task ReplaceExamCategoriesAsync(Guid examId, List<ExamCategory> newCategories)
+    {
+        // Soft delete existing exam categories
+        var existing = await _context.ExamCategories
+            .Where(ec => ec.ExamId == examId && !ec.IsDeleted)
+            .ToListAsync();
+
+        foreach (var ec in existing)
+        {
+            ec.IsDeleted = true;
+            ec.DeletedAt = DateTime.UtcNow;
+        }
+
+        // Add new exam categories
+        foreach (var ec in newCategories)
+        {
+            ec.ExamId = examId;
+            await _context.ExamCategories.AddAsync(ec);
+        }
+
+        await _context.SaveChangesAsync();
     }
 }

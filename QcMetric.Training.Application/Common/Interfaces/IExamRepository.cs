@@ -35,5 +35,6 @@ public interface IExamRepository
         string? categoryNames = null);
     Task<ExamStatsDto> GetExamStatsAsync(Guid tenantId);
     Task ReplaceQuestionsAsync(Guid examId, List<ExamQuestion> newQuestions);
+    Task ReplaceExamCategoriesAsync(Guid examId, List<ExamCategory> newCategories);
     Task<bool> UpdateQuestionCountAsync(Guid examId, int count, decimal totalPoints);
 }

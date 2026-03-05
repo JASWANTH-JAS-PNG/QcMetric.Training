@@ -981,6 +981,70 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.ToTable("tr_Exams");
                 });
 
+            modelBuilder.Entity("QcMetric.Training.Domain.Entities.ExamCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CategoryName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PlantLocationId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("SubCategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SubCategoryName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("ExamId", "CategoryId", "SubCategoryId");
+
+                    b.ToTable("tr_ExamCategories");
+                });
+
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.ExamQuestion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3291,6 +3355,17 @@ namespace QcMetric.Training.Infrastructure.Migrations
                     b.Navigation("Training");
                 });
 
+            modelBuilder.Entity("QcMetric.Training.Domain.Entities.ExamCategory", b =>
+                {
+                    b.HasOne("QcMetric.Training.Domain.Entities.Exam", "Exam")
+                        .WithMany("ExamCategories")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+                });
+
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.ExamQuestion", b =>
                 {
                     b.HasOne("QcMetric.Training.Domain.Entities.Exam", "Exam")
@@ -3364,8 +3439,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Session");
-
                 });
+
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.TrainingAssignmentChangeLog", b =>
                 {
                     b.HasOne("QcMetric.Training.Domain.Entities.TrainingAssignmentVersion", "Version")
@@ -3548,6 +3623,8 @@ namespace QcMetric.Training.Infrastructure.Migrations
 
             modelBuilder.Entity("QcMetric.Training.Domain.Entities.Exam", b =>
                 {
+                    b.Navigation("ExamCategories");
+
                     b.Navigation("Questions");
                 });
 

@@ -204,8 +204,29 @@ public class UpdateExamCommandHandler : ICommandHandler<UpdateExamCommand, Value
         }
 
         var updated = await _repository.UpdateAsync(existing);
+
+        // Replace exam categories if provided
+        if (request.Request.ExamCategories != null)
+        {
+            var newCategories = request.Request.ExamCategories.Select(ec => new ExamCategory
+            {
+                Id = Guid.NewGuid(),
+                ExamId = existing.Id,
+                CategoryId = ec.CategoryId,
+                CategoryName = ec.CategoryName,
+                SubCategoryId = ec.SubCategoryId,
+                SubCategoryName = ec.SubCategoryName,
+                TenantId = tenantId,
+                PlantLocationId = plantLocationId,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = userId,
+                IsDeleted = false
+            }).ToList();
+
+            await _repository.ReplaceExamCategoriesAsync(existing.Id, newCategories);
+        }
         
-        // Re-fetch with questions
+        // Re-fetch with questions and categories
         var withQuestions = await _repository.GetByIdWithQuestionsAsync(updated.Id, Guid.Parse(tenantId));
         var dto = ExamMapper.ToDto(withQuestions ?? updated);
 

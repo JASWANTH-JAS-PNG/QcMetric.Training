@@ -191,6 +191,28 @@ public class CreateExamCommandHandler : ICommandHandler<CreateExamCommand, Value
             }
         }
 
+        // Add exam categories if provided
+        if (request.Request.ExamCategories != null && request.Request.ExamCategories.Any())
+        {
+            foreach (var ec in request.Request.ExamCategories)
+            {
+                entity.ExamCategories.Add(new ExamCategory
+                {
+                    Id = Guid.NewGuid(),
+                    ExamId = entity.Id,
+                    CategoryId = ec.CategoryId,
+                    CategoryName = ec.CategoryName,
+                    SubCategoryId = ec.SubCategoryId,
+                    SubCategoryName = ec.SubCategoryName,
+                    TenantId = tenantId,
+                    PlantLocationId = plantLocationId,
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = userId,
+                    IsDeleted = false
+                });
+            }
+        }
+
         var created = await _repository.AddAsync(entity);
         var dto = ExamMapper.ToDto(created);
 

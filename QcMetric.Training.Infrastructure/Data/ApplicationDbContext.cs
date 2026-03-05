@@ -36,6 +36,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<ExamQuestionOption> ExamQuestionOptions => Set<ExamQuestionOption>();
     public DbSet<ExamQuestionMatchingItem> ExamQuestionMatchingItems => Set<ExamQuestionMatchingItem>();
     public DbSet<ExamQuestionOrderItem> ExamQuestionOrderItems => Set<ExamQuestionOrderItem>();
+    public DbSet<ExamCategory> ExamCategories => Set<ExamCategory>();
     public DbSet<TrainingCatalogue> TrainingCatalogues => Set<TrainingCatalogue>();
     public DbSet<TrainingCataloguePrerequisite> TrainingCataloguePrerequisites => Set<TrainingCataloguePrerequisite>();
     public DbSet<TrainingCatalogueMaterial> TrainingCatalogueMaterials => Set<TrainingCatalogueMaterial>();
@@ -161,6 +162,24 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.TotalPoints).HasPrecision(10, 2);
             entity.Property(e => e.ArchivedBy).HasMaxLength(100);
             entity.Property(e => e.ArchiveNotes).HasMaxLength(1000);
+        });
+
+        // ========================================
+        // EXAMCATEGORY CONFIGURATION
+        // ========================================
+        modelBuilder.Entity<ExamCategory>(entity =>
+        {
+            entity.HasIndex(e => e.ExamId);
+            entity.HasIndex(e => e.CategoryId);
+            entity.HasIndex(e => new { e.ExamId, e.CategoryId, e.SubCategoryId });
+
+            entity.HasOne(e => e.Exam)
+                .WithMany(ex => ex.ExamCategories)
+                .HasForeignKey(e => e.ExamId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.CategoryName).HasMaxLength(200);
+            entity.Property(e => e.SubCategoryName).HasMaxLength(200);
         });
 
         // ========================================

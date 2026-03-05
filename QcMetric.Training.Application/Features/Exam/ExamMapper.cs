@@ -51,7 +51,21 @@ public static class ExamMapper
             CreatedBy = entity.CreatedBy,
             UpdatedAt = entity.UpdatedAt,
             UpdatedBy = entity.UpdatedBy,
-            Questions = entity.Questions?.Where(q => !q.IsDeleted).Select(ToQuestionDto).ToList()
+            Questions = entity.Questions?.Where(q => !q.IsDeleted).Select(ToQuestionDto).ToList(),
+            ExamCategories = entity.ExamCategories?.Where(ec => !ec.IsDeleted).Select(ToExamCategoryDto).ToList()
+        };
+    }
+
+    public static ExamCategoryDto ToExamCategoryDto(Domain.Entities.ExamCategory entity)
+    {
+        return new ExamCategoryDto
+        {
+            Id = entity.Id,
+            ExamId = entity.ExamId,
+            CategoryId = entity.CategoryId,
+            CategoryName = entity.CategoryName,
+            SubCategoryId = entity.SubCategoryId,
+            SubCategoryName = entity.SubCategoryName
         };
     }
 

@@ -190,6 +190,27 @@ public class CreateExamRequest
     /// Questions to add with the exam
     /// </summary>
     public List<ExamQuestionInput>? Questions { get; set; }
+
+    /// <summary>
+    /// Exam categories/subcategories to associate
+    /// </summary>
+    public List<ExamCategoryInput>? ExamCategories { get; set; }
+}
+
+/// <summary>
+/// Input for associating category/subcategory with an exam
+/// </summary>
+public class ExamCategoryInput
+{
+    public Guid CategoryId { get; set; }
+    
+    [StringLength(200)]
+    public string? CategoryName { get; set; }
+    
+    public Guid? SubCategoryId { get; set; }
+    
+    [StringLength(200)]
+    public string? SubCategoryName { get; set; }
 }
 
 /// <summary>
@@ -273,6 +294,11 @@ public class UpdateExamRequest
     /// Questions (full replacement)
     /// </summary>
     public List<ExamQuestionInput>? Questions { get; set; }
+
+    /// <summary>
+    /// Exam categories/subcategories (full replacement)
+    /// </summary>
+    public List<ExamCategoryInput>? ExamCategories { get; set; }
 }
 
 /// <summary>

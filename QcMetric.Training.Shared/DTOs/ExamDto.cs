@@ -47,6 +47,20 @@ public class ExamDto
 
     // Related data
     public List<ExamQuestionDto>? Questions { get; set; }
+    public List<ExamCategoryDto>? ExamCategories { get; set; }
+}
+
+/// <summary>
+/// Exam Category DTO - links exam to category/subcategory
+/// </summary>
+public class ExamCategoryDto
+{
+    public Guid Id { get; set; }
+    public Guid ExamId { get; set; }
+    public Guid CategoryId { get; set; }
+    public string? CategoryName { get; set; }
+    public Guid? SubCategoryId { get; set; }
+    public string? SubCategoryName { get; set; }
 }
 
 /// <summary>

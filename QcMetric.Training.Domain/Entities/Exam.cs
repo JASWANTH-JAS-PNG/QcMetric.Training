@@ -161,4 +161,9 @@ public class Exam : BaseEntity<Guid>
     /// Navigation property - Questions
     /// </summary>
     public virtual ICollection<ExamQuestion> Questions { get; set; } = new List<ExamQuestion>();
+
+    /// <summary>
+    /// Navigation property - Exam Categories (many-to-many with categories/subcategories)
+    /// </summary>
+    public virtual ICollection<ExamCategory> ExamCategories { get; set; } = new List<ExamCategory>();
 }
