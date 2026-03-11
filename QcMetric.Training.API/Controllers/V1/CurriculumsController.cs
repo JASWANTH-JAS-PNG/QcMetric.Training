@@ -54,6 +54,7 @@ public class CurriculumsController : ControllerBase
     /// <param name="pageIndex">Page number (1-based, default 1)</param>
     /// <param name="pageSize">Items per page (max 100, default 20)</param>
     /// <param name="searchTerm">Optional search term (matches Name, Code, Description)</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     [HttpGet("paginated")]
     //[Authorize(Policy = AppAuthPolicies.CurriculumView)]
     [ProducesResponseType(typeof(PaginatedListResponse<CurriculumDto>), StatusCodes.Status200OK)]

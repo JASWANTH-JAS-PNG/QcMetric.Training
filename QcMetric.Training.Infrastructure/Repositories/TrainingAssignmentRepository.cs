@@ -326,6 +326,28 @@ public class TrainingAssignmentRepository : ITrainingAssignmentRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task<bool> HasActiveAssignmentAsync(Guid typeId, string trainingType, string assignmentLevel, Guid tenantId, string? assignedToUserId = null, Guid? assignedToGroupId = null)
+    {
+        var tenantIdStr = tenantId.ToString();
+        var query = _context.TrainingAssignments
+            .AsNoTracking()
+            .Where(x =>
+                x.TypeId == typeId &&
+                x.TrainingType == trainingType &&
+                x.AssignmentLevel == assignmentLevel &&
+                x.TenantId == tenantIdStr &&
+                x.IsActive &&
+                !x.IsDeleted);
+
+        if (!string.IsNullOrEmpty(assignedToUserId))
+            query = query.Where(x => x.AssignedToUserId == assignedToUserId);
+
+        if (assignedToGroupId.HasValue)
+            query = query.Where(x => x.AssignedToGroupId == assignedToGroupId.Value);
+
+        return await query.AnyAsync();
+    }
+
     public async Task<UserTrainingRecord?> GetActiveUserTrainingRecordAsync(string userId, Guid trainingCourseId, Guid tenantId)
     {
         var tenantIdStr = tenantId.ToString();

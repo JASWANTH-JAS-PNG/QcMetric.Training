@@ -88,6 +88,24 @@ public class CreateTrainingAssignmentCommandHandler
         if (!ValidPriorities.Contains(req.Priority))
             req.Priority = "Normal";
 
+        // ---------- Check for duplicate active assignment ----------
+        if (req.TypeId != Guid.Empty)
+        {
+            var isDuplicate = await _assignmentRepo.HasActiveAssignmentAsync(
+                req.TypeId, req.TrainingType, req.AssignmentLevel, tenantGuid,
+                assignedToUserId: req.AssignedToUserId,
+                assignedToGroupId: req.AssignedToGroupId);
+
+            if (isDuplicate)
+            {
+                var targetDesc = req.AssignmentLevel == "Individual" ? $"user '{req.AssignedToUserId}'" :
+                                 req.AssignmentLevel == "Group" ? $"group '{req.AssignedToGroupId}'" :
+                                 req.AssignmentLevel;
+                return ValueDataResponse<List<TrainingAssignmentDto>>.Failure(
+                    $"An active assignment for this {req.TrainingType} already exists for {targetDesc}. Duplicate assignment skipped.");
+            }
+        }
+
         // ---------- Create the assignment ----------
         var assignmentId = Guid.NewGuid();
         var assignment = new Domain.Entities.TrainingAssignment

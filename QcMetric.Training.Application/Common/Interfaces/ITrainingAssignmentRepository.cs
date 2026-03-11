@@ -48,6 +48,9 @@ public interface ITrainingAssignmentRepository
     // ===== Curriculum Progress =====
     Task<UserCurriculumProgress> AddCurriculumProgressAsync(UserCurriculumProgress progress);
 
+    // ===== Duplicate Check =====
+    Task<bool> HasActiveAssignmentAsync(Guid typeId, string trainingType, string assignmentLevel, Guid tenantId, string? assignedToUserId = null, Guid? assignedToGroupId = null);
+
     // ===== Status Management =====
     Task<bool> ToggleActiveAsync(Guid id, Guid tenantId, bool isActive, string updatedBy, string? reason = null);
 
