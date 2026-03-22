@@ -94,3 +94,15 @@ public class CompletionStatsDto
     public int InProgress { get; set; }
     public int Pending { get; set; }
 }
+
+/// <summary>
+/// Training Group Statistics DTO
+/// </summary>
+public class TrainingGroupStatsDto
+{
+    public int TotalGroups { get; set; }
+    public int ActiveGroups { get; set; }
+    public int InactiveGroups { get; set; }
+    public int TotalMembers { get; set; }
+    public int TrainingsAssigned { get; set; }
+}

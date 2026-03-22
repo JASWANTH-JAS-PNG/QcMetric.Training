@@ -87,6 +87,8 @@ public class TrainingAssignmentStatsDto
     public int TotalAssignments { get; set; }
     public int ActiveAssignments { get; set; }
     public int InactiveAssignments { get; set; }
+    public int CompletedAssignments { get; set; }
+    public int OverdueAssignments { get; set; }
 
     // Breakdown by assignment level
     public int IndividualAssignments { get; set; }

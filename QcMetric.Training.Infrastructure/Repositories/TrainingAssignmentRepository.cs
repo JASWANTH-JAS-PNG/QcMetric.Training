@@ -150,6 +150,8 @@ public class TrainingAssignmentRepository : ITrainingAssignmentRepository
                 TotalAssignments = g.Count(),
                 ActiveAssignments = g.Count(x => x.IsActive),
                 InactiveAssignments = g.Count(x => !x.IsActive),
+                CompletedAssignments = g.Count(x => !x.IsActive && x.DueDate != null && x.DueDate >= x.AssignedDate),
+                OverdueAssignments = g.Count(x => x.IsActive && x.DueDate != null && x.DueDate < DateTime.UtcNow),
 
                 // By assignment level
                 IndividualAssignments = g.Count(x => x.AssignmentLevel == "Individual"),

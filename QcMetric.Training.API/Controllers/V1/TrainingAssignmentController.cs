@@ -246,17 +246,30 @@ public class TrainingAssignmentController : ControllerBase
                 };
 
                 var result = await _commandDispatcher.DispatchAsync(command, cancellationToken);
-                if (result.IsSuccess && result.Result != null)
-                    allDtos.AddRange(result.Result);
+                if (result.IsSuccess)
+                {
+                    if (result.Result != null && result.Result.Count > 0)
+                        allDtos.AddRange(result.Result);
+                    // else: duplicate skipped silently (empty list = already existed)
+                }
                 else
                     errors.Add(result.EndUserMessage ?? "Unknown error");
             }
+
+            // If nothing was created and there are no errors, all were duplicates
+            if (allDtos.Count == 0 && errors.Count == 0)
+                return CreatedAtAction(nameof(GetAll),
+                    ValueDataResponse<List<TrainingAssignmentDto>>.Success(allDtos,
+                        $"All {request.Targets.Count} assignment(s) already exist — no duplicates created."));
 
             if (allDtos.Count == 0 && errors.Count > 0)
                 return BadRequest(ValueDataResponse<List<TrainingAssignmentDto>>.Failure(
                     string.Join("; ", errors)));
 
+            var skipped = request.Targets.Count - allDtos.Count - errors.Count;
             var message = $"{allDtos.Count} assignment(s) created successfully";
+            if (skipped > 0)
+                message += $" ({skipped} already existed)";
             if (errors.Count > 0)
                 message += $" ({errors.Count} failed)";
 

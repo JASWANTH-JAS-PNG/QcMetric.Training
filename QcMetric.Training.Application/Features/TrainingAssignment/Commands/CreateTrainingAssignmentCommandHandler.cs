@@ -88,7 +88,7 @@ public class CreateTrainingAssignmentCommandHandler
         if (!ValidPriorities.Contains(req.Priority))
             req.Priority = "Normal";
 
-        // ---------- Check for duplicate active assignment ----------
+        // ---------- Check for duplicate active assignment (upsert: skip if exists) ----------
         if (req.TypeId != Guid.Empty)
         {
             var isDuplicate = await _assignmentRepo.HasActiveAssignmentAsync(
@@ -98,11 +98,10 @@ public class CreateTrainingAssignmentCommandHandler
 
             if (isDuplicate)
             {
-                var targetDesc = req.AssignmentLevel == "Individual" ? $"user '{req.AssignedToUserId}'" :
-                                 req.AssignmentLevel == "Group" ? $"group '{req.AssignedToGroupId}'" :
-                                 req.AssignmentLevel;
-                return ValueDataResponse<List<TrainingAssignmentDto>>.Failure(
-                    $"An active assignment for this {req.TrainingType} already exists for {targetDesc}. Duplicate assignment skipped.");
+                // Silently skip — already assigned, return success with empty list
+                return ValueDataResponse<List<TrainingAssignmentDto>>.Success(
+                    new List<TrainingAssignmentDto>(),
+                    "Assignment already exists — skipped.");
             }
         }
 

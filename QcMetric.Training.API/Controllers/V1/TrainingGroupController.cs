@@ -219,26 +219,23 @@ public class TrainingGroupController : ControllerBase
     /// Get training group statistics
     /// </summary>
     [HttpGet("statistics")]
-    [ProducesResponseType(typeof(ValueDataResponse<object>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ValueDataResponse<object>>> GetStatistics(CancellationToken cancellationToken = default)
+    [ProducesResponseType(typeof(ValueDataResponse<TrainingGroupStatsDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ValueDataResponse<TrainingGroupStatsDto>>> GetStatistics(CancellationToken cancellationToken = default)
     {
         try
         {
-            // This will be implemented when we integrate with repository
-            var stats = new
+            var query = new GetTrainingGroupStatsQuery()
             {
-                TotalGroups = 0,
-                ActiveGroups = 0,
-                TotalMembers = 0,
-                TrainingsAssigned = 0
+                CorrelationId = HttpContext.TraceIdentifier,
+                TenantId = Guid.TryParse(_tenantContext.TenantId, out var tid) ? tid : null
             };
-
-            return Ok(ValueDataResponse<object>.Success(stats, "Statistics retrieved successfully"));
+            var result = await _queryDispatcher.DispatchAsync(query, cancellationToken);
+            return Ok(result);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving training group statistics");
-            return StatusCode(500, ValueDataResponse<object>.Failure(
+            return StatusCode(500, ValueDataResponse<TrainingGroupStatsDto>.Failure(
                 "An error occurred while retrieving statistics"));
         }
     }

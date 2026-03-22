@@ -85,6 +85,7 @@ public static class ServiceCollectionExtensions
         // Register TrainingGroup Query Handlers
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetAllTrainingGroupsQuery, PaginatedListResponse<TrainingGroupDto>>, GetAllTrainingGroupsQueryHandler>();
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingGroupByIdQuery, ValueDataResponse<TrainingGroupDto>>, GetTrainingGroupByIdQueryHandler>();
+        services.AddScoped<QcMetric.Platform.Abstractions.Handlers.IQueryHandler<GetTrainingGroupStatsQuery, ValueDataResponse<TrainingGroupStatsDto>>, GetTrainingGroupStatsQueryHandler>();
 
         // Register Exam Command Handlers
         services.AddScoped<QcMetric.Platform.Abstractions.Handlers.ICommandHandler<CreateExamCommand, ValueDataResponse<ExamDto>>, CreateExamCommandHandler>();
