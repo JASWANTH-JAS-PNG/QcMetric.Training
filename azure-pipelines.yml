@@ -77,7 +77,7 @@ stages:
                 - task: AzureWebApp@1
                   displayName: 'Deploy to Azure'
                   inputs:
-                    azureSubscription: 'qcm-cms-srv-conn'
+                    azureSubscription: 'qcm-cms-srv-conn-QcMetricTraining'
                     appType: 'webAppLinux'
                     appName: '$(artifactName)'
                     package: '$(Pipeline.Workspace)/drop/$(artifactName).zip'
