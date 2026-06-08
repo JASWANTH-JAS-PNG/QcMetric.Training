@@ -1,0 +1,96 @@
+# =============================================================================
+# QcMetric Training API
+# CI/CD Pipeline - Build + Deploy to Azure App Service
+# =============================================================================
+
+trigger:
+  branches:
+    include:
+      - master
+
+variables:
+  dotnetVersion: '8.0.x'
+  buildConfiguration: 'Release'
+  publishProject: 'QcMetric.Training.API/QcMetric.Training.API.csproj'
+  artifactName: 'qcm-training-api'
+
+# =============================================================================
+# CI - Build, Publish, Package
+# =============================================================================
+stages:
+  - stage: CI
+    displayName: 'CI - Build'
+    jobs:
+      - job: Build
+        displayName: 'Restore, Build, Publish'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - task: UseDotNet@2
+            displayName: 'Install .NET SDK'
+            inputs:
+              packageType: 'sdk'
+              version: '$(dotnetVersion)'
+
+          - script: dotnet restore $(publishProject)
+            displayName: 'Restore'
+
+          - script: dotnet build $(publishProject) --configuration $(buildConfiguration) --no-restore
+            displayName: 'Build'
+
+          - script: dotnet publish $(publishProject) --configuration $(buildConfiguration) --no-build --output $(Build.ArtifactStagingDirectory)/publish
+            displayName: 'Publish'
+
+          - task: ArchiveFiles@2
+            displayName: 'Package'
+            inputs:
+              rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish'
+              includeRootFolder: false
+              archiveType: 'zip'
+              archiveFile: '$(Build.ArtifactStagingDirectory)/$(artifactName).zip'
+
+          - publish: '$(Build.ArtifactStagingDirectory)/$(artifactName).zip'
+            displayName: 'Upload Artifact'
+            artifact: 'drop'
+
+# =============================================================================
+# CD - Deploy to Dev
+# =============================================================================
+  - stage: CD
+    displayName: 'CD - Deploy Dev'
+    dependsOn: CI
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
+    jobs:
+      - deployment: Deploy
+        displayName: 'Deploy to qcm-training-api'
+        pool:
+          vmImage: 'ubuntu-latest'
+        environment: 'dev'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - download: current
+                  artifact: 'drop'
+                  displayName: 'Download Artifact'
+
+                - task: AzureWebApp@1
+                  displayName: 'Deploy to Azure'
+                  inputs:
+                    azureSubscription: 'qcm-cms-srv-conn'
+                    appType: 'webAppLinux'
+                    appName: '$(artifactName)'
+                    package: '$(Pipeline.Workspace)/drop/$(artifactName).zip'
+                    runtimeStack: 'DOTNETCORE|8.0'
+
+                - script: |
+                    echo "Waiting for app to start..."
+                    sleep 30
+                    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://$(artifactName).azurewebsites.net/health" --max-time 60)
+                    echo "Health: $HTTP_CODE"
+                    if [ "$HTTP_CODE" = "200" ]; then
+                      echo "##[section]Health check PASSED"
+                    else
+                      echo "##[warning]Health check returned $HTTP_CODE"
+                    fi
+                  displayName: 'Health Check'
